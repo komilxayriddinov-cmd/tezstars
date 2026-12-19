@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TezStars — Telegram Stars & Podarkalar</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Custom Flat Fintech Design Tokens (STRICTLY ZERO GRADIENTS) -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            // Dark Mode Layered Surfaces
+            darkbg: '#0B0E14',
+            darks1: '#121722',
+            darks2: '#19202F',
+            darks3: '#212A3D',
+            darkborder: '#263044',
+            darktext: '#F4F7FB',
+            darkmuted: '#8B98B0',
+            // Light Mode Layered Surfaces
+            lightbg: '#F3F6FA',
+            lights1: '#FFFFFF',
+            lights2: '#F0F4F9',
+            lights3: '#E4EBF4',
+            lightborder: '#DCE3EE',
+            lighttext: '#0E1420',
+            lightmuted: '#5C6A82',
+            // Solid Brand Accents
+            tgblue: '#2AABEE',
+            tgblueDark: '#1E96D6',
+            stargold: '#FFB800',
+            stargoldDeep: '#E09F00',
+            emeraldOk: '#10B981',
+            dangerRed: '#EF4444',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Custom Flat Micro-Interactions, Splash Sequence & Keyframes (Zero Gradients) -->
+  <style>
+    :root {
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+   
+    #splashScreen {
+      transition: opacity 0.45s var(--ease-spring), transform 0.45s var(--ease-spring);
+    }
+
+    #splashScreen.splash-hide {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    @keyframes splashBadgePop {
+      0% {
+        opacity: 0;
+        transform: scale(0.55) translateY(16px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .splash-badge-anim {
+      animation: splashBadgePop 0.6s var(--ease-bounce) forwards;
+    }
+
+    /* SVG Stroke-Dashoffset Draw -> Solid Fill */
+    @keyframes drawStarPath {
+      0% {
+        stroke-dashoffset: 260;
+        fill-opacity: 0;
+      }
+      55% {
+        stroke-dashoffset: 0;
+        fill-opacity: 0;
+      }
+      100% {
+        stroke-dashoffset: 0;
+        fill-opacity: 1;
+      }
+    }
+
+    @keyframes drawBoltPath {
+      0% {
+        stroke-dashoffset: 140;
+        fill-opacity: 0;
+      }
+      50% {
+        stroke-dashoffset: 0;
+        fill-opacity: 0;
+      }
+      100% {
+        stroke-dashoffset: 0;
+        fill-opacity: 1;
+      }
+    }
+
+    .splash-star-path {
+      stroke-dasharray: 260;
+      stroke-dashoffset: 260;
+      fill-opacity: 0;
+      animation: drawStarPath 0.95s 0.15s var(--ease-spring) forwards;
+    }
+
+    .splash-bolt-path {
+      stroke-dasharray: 140;
+      stroke-dashoffset: 140;
+      fill-opacity: 0;
+      animation: drawBoltPath 0.8s 0.42s var(--ease-spring) forwards;
+    }
+
+    /* Decorative 4-Point Sparkles around Splash Emblem */
+    @keyframes sparklePopTwinkle {
+      0% {
+        opacity: 0;
+        transform: scale(0) rotate(-25deg);
+      }
+      45% {
+        opacity: 1;
+        transform: scale(1.15) rotate(0deg);
+      }
+      75% {
+        opacity: 0.7;
+        transform: scale(0.9) rotate(8deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    .splash-spark {
+      opacity: 0;
+      transform-origin: center;
+      animation: sparklePopTwinkle 0.9s var(--ease-bounce) forwards;
+    }
+
+    /* Upward Mask Slide for Wordmark & Tagline */
+    @keyframes maskRevealUp {
+      0% {
+        opacity: 0;
+        transform: translateY(105%);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .splash-word-reveal {
+      opacity: 0;
+      animation: maskRevealUp 0.55s 0.55s var(--ease-spring) forwards;
+    }
+
+    .splash-tagline-reveal {
+      opacity: 0;
+      animation: maskRevealUp 0.5s 0.78s var(--ease-spring) forwards;
+    }
+
+    /* Flat Solid Loading Bar Fill */
+    @keyframes splashBarFill {
+      0% {
+        transform: scaleX(0);
+      }
+      100% {
+        transform: scaleX(1);
+      }
+    }
+
+    .splash-bar-fill {
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: splashBarFill 1.85s 0.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* ================= MAIN APP STAGGERED ENTRANCE ================= */
+    .stagger-card {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    body.app-ready .stagger-card {
+      animation: fadeSlideUp 0.5s var(--ease-spring) forwards;
+    }
+
+    @keyframes fadeSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .tab-enter {
+      animation: fadeSlideUp 0.34s var(--ease-spring) forwards;
+    }
+
+    /* ================= MICRO-INTERACTIONS ================= */
+    /* Live 24/7 Beacon Pulse */
+    @keyframes beaconPulse {
+      0% {
+        transform: scale(0.9);
+        opacity: 0.8;
+      }
+      70% {
+        transform: scale(2.4);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(2.4);
+        opacity: 0;
+      }
+    }
+
+    .beacon-ring {
+      animation: beaconPulse 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* Selected Card Golden Solid Ring Pulse */
+    @keyframes goldRingPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(255, 184, 0, 0.45);
+      }
+      70% {
+        box-shadow: 0 0 0 7px rgba(255, 184, 0, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(255, 184, 0, 0);
+      }
+    }
+
+    .card-selected-ring {
+      box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.22);
+      animation: goldRingPulse 0.52s ease-out;
+    }
+
+    /* Lively Icon Bounce on Selected Item */
+    @keyframes iconBounce {
+      0%, 100% {
+        transform: translateY(0) scale(1.05);
+      }
+      40% {
+        transform: translateY(-3px) rotate(-4deg) scale(1.1);
+      }
+      70% {
+        transform: translateY(-1px) rotate(3deg) scale(1.07);
+      }
+    }
+
+    .selected-icon-bounce {
+      animation: iconBounce 2.1s ease-in-out infinite;
+    }
+
+    /* Tactile Card Lift & Press */
+    .interactive-card {
+      transition: transform 0.2s var(--ease-spring), border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .interactive-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .interactive-card:active {
+      transform: scale(0.97);
+    }
+
+    /* Number Pop Animation (Price & Qty) */
+    @keyframes numPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+
+    .animate-pop {
+      animation: numPop 0.26s var(--ease-bounce);
+    }
+
+    /* Invalid Input Shake */
+    @keyframes inputShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .animate-shake {
+      animation: inputShake 0.36s ease-in-out;
+    }
+
+    /* Sliding Pill Transition */
+    .sliding-pill {
+      transition: transform 0.28s var(--ease-spring);
+    }
+
+    /* Theme Icon Spin */
+    .theme-icon-spin {
+      transition: transform 0.38s var(--ease-spring);
+    }
+
+    /* Modal Spring Open */
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalSpringUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-backdrop-open {
+      animation: backdropFadeIn 0.22s ease-out forwards;
+    }
+
+    .modal-dialog-open {
+      animation: modalSpringUp 0.36s var(--ease-spring) forwards;
+    }
+
+    /* Success Checkmark Stroke Draw + Flat Spark Burst */
+    @keyframes drawCircle {
+      from { stroke-dashoffset: 170; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes drawCheck {
+      from { stroke-dashoffset: 52; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes burstSpark {
+      0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.3) rotate(0deg);
+      }
+      35% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(1.1) rotate(var(--rot));
+      }
+    }
+
+    .checkmark-circle {
+      stroke-dasharray: 170;
+      stroke-dashoffset: 170;
+    }
+
+    .checkmark-check {
+      stroke-dasharray: 52;
+      stroke-dashoffset: 52;
+    }
+
+    .animate-checkmark .checkmark-circle {
+      animation: drawCircle 0.48s var(--ease-spring) forwards;
+    }
+
+    .animate-checkmark .checkmark-check {
+      animation: drawCheck 0.32s 0.3s var(--ease-spring) forwards;
+    }
+
+    .animate-checkmark .confetti-piece {
+      animation: burstSpark 0.85s 0.18s var(--ease-spring) forwards;
+    }
+
+    /* FAQ Smooth CSS Grid Accordion */
+    .faq-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s var(--ease-spring), opacity 0.22s ease;
+      opacity: 0;
+    }
+
+    .faq-item[data-open="true"] .faq-body {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .faq-inner {
+      overflow: hidden;
+    }
+
+    /* Toast Slide-In / Slide-Out */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    @keyframes toastOut {
+      from { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      to { opacity: 0; transform: translate(-50%, 12px) scale(0.95); }
+    }
+
+    .toast-enter { animation: toastIn 0.28s var(--ease-spring) forwards; }
+    .toast-exit { animation: toastOut 0.22s ease-in forwards; }
+
+    /* Remove Number Input Spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-lightbg text-lighttext dark:bg-darkbg dark:text-darktext antialiased min-h-screen transition-colors duration-200 selection:bg-tgblue/25">
+
+  <!-- ================= 1. ANIMATED SPLASH SCREEN OVERLAY ================= -->
+  <div
+    id="splashScreen"
+    class="fixed inset-0 z-[100] bg-lightbg dark:bg-darkbg flex flex-col items-center justify-center p-6 select-none cursor-pointer"
+    role="dialog"
+    aria-label="TezStars loading screen"
+  >
+    <div class="flex flex-col items-center gap-5 max-w-xs w-full">
+      <!-- Flat Vector TezStars Emblem with Decorative 4-Point Sparkles (Zero Gradients) -->
+      <div class="relative w-32 h-32 flex items-center justify-center splash-badge-anim">
+        <!-- Decorative 4-Point Flat Sparkles -->
+        <svg class="splash-spark w-5 h-5 text-stargold absolute -top-2 -right-1" style="animation-delay: 0.45s;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+        </svg>
+        <svg class="splash-spark w-4 h-4 text-tgblue absolute top-3 -left-3" style="animation-delay: 0.6s;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+        </svg>
+        <svg class="splash-spark w-3.5 h-3.5 text-emeraldOk absolute bottom-1 -right-3" style="animation-delay: 0.72s;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+        </svg>
+        <div class="splash-spark w-2.5 h-2.5 rounded-full bg-stargold absolute -bottom-1 left-2" style="animation-delay: 0.8s;"></div>
+
+        <!-- Rounded Squircle Badge -->
+        <div class="w-24 h-24 rounded-[28px] bg-lights1 dark:bg-darks2 border-2 border-lightborder dark:border-darkborder shadow-xl flex items-center justify-center">
+          <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Bold Flat Golden Star with Stroke Draw -> Solid Fill -->
+            <path
+              class="splash-star-path"
+              d="M32 6L39.8 21.8L57.2 24.3L44.6 36.6L47.6 54L32 45.8L16.4 54L19.4 36.6L6.8 24.3L24.2 21.8L32 6Z"
+              fill="#FFB800"
+              stroke="#FFB800"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+            <!-- Electric Telegram-Blue Lightning Bolt Fused in Center -->
+            <path
+              class="splash-bolt-path"
+              d="M35.6 16.5L23.5 33.8H31.8L28.4 47.5L40.5 30.2H32.2L35.6 16.5Z"
+              fill="#2AABEE"
+              stroke="#0B0E14"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Masked Wordmark & Tagline Reveal -->
+      <div class="flex flex-col items-center text-center gap-1">
+        <div class="overflow-hidden">
+          <div class="splash-word-reveal text-3xl font-black tracking-tight text-lighttext dark:text-darktext">
+            Tez<span class="text-stargold">Stars</span>
+          </div>
+        </div>
+        <div class="overflow-hidden">
+          <p class="splash-tagline-reveal text-xs sm:text-sm font-semibold text-lightmuted dark:text-darkmuted" data-i18n="splashTagline">
+            Tezkor Stars & Podarkalar
+          </p>
+        </div>
+      </div>
+
+      <!-- Flat Solid Progress Bar -->
+      <div class="w-44 h-1.5 rounded-full bg-lights3 dark:bg-darks2 overflow-hidden">
+        <div class="splash-bar-fill h-full w-full rounded-full bg-tgblue"></div>
+      </div>
+
+      <!-- Subtle Tap to Skip Hint -->
+      <span class="text-[11px] font-semibold text-lightmuted/80 dark:text-darkmuted/80 mt-2" data-i18n="splashSkip">
+        O'tkazib yuborish uchun bosing
+      </span>
+    </div>
+  </div>
+
+  <!-- ================= 2. STICKY TOP BAR ================= -->
+  <header class="sticky top-0 z-30 bg-lightbg/95 dark:bg-darkbg/95 backdrop-blur-md border-b border-lightborder dark:border-darkborder">
+    <div class="w-full max-w-[640px] mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Logo (Flat Solid SVG: Star + Lightning Bolt) -->
+      <a href="#top" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-lights1 dark:bg-darks2 border border-lightborder dark:border-darkborder flex items-center justify-center group-hover:scale-105 active:scale-95 transition-transform">
+          <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M16 2.5L20 10.6L29 11.9L22.5 18.2L24 27.1L16 22.9L8 27.1L9.5 18.2L3 11.9L12 10.6L16 2.5Z" fill="#FFB800" />
+            <path d="M17.8 8.2L12.1 16.5H16L14.2 23.8L19.9 15.3H16L17.8 8.2Z" fill="#2AABEE" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-[17px] font-black tracking-tight leading-none text-lighttext dark:text-darktext">
+            Tez<span class="text-stargold">Stars</span>
+          </span>
+          <span class="text-[10px] font-bold text-lightmuted dark:text-darkmuted mt-0.5 tracking-wide uppercase" data-i18n="brandSubtitle">
+            Telegram Store
+          </span>
+        </div>
+      </a>
+
+      <!-- Right Controls: UZ/RU Sliding Pill & Theme Toggle -->
+      <div class="flex items-center gap-2">
+        <div class="relative grid grid-cols-2 p-1 rounded-xl bg-lights1 dark:bg-darks1 border border-lightborder dark:border-darkborder w-[84px]" role="group" aria-label="Language switcher">
+          <div id="langPill" class="sliding-pill absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-tgblue pointer-events-none"></div>
+          <button id="langUzBtn" type="button" class="relative z-10 py-1 text-xs font-extrabold rounded-lg transition-colors cursor-pointer">
+            UZ
+          </button>
+          <button id="langRuBtn" type="button" class="relative z-10 py-1 text-xs font-extrabold rounded-lg transition-colors cursor-pointer">
+            RU
+          </button>
+        </div>
+
+        <button
+          id="themeToggleBtn"
+          type="button"
+          class="w-9 h-9 rounded-xl bg-lights1 dark:bg-darks1 border border-lightborder dark:border-darkborder flex items-center justify-center text-lighttext dark:text-stargold hover:border-tgblue active:scale-95 transition-all cursor-pointer"
+          aria-label="Toggle dark or light theme"
+        >
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block theme-icon-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden theme-icon-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTAINER ================= -->
+  <main id="top" class="w-full max-w-[640px] mx-auto px-4 pt-5 pb-32 flex flex-col gap-5">
+
+    <!-- ================= HERO STRIP & LIVE STATUS PILL ================= -->
+    <section class="stagger-card flex flex-col items-center text-center gap-2.5" style="animation-delay: 40ms;">
+      <!-- Live 24/7 Pulsing Emerald Indicator -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emeraldOk/10 border border-emeraldOk/30 text-emerald-700 dark:text-emeraldOk text-xs font-bold">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="beacon-ring absolute inline-flex h-full w-full rounded-full bg-emeraldOk"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emeraldOk"></span>
+        </span>
+        <span data-i18n="liveStatus">Tezkor yetkazib berish • 24/7</span>
+      </div>
+
+      <div class="space-y-1">
+        <h1 class="text-2xl sm:text-[28px] font-black tracking-tight text-lighttext dark:text-darktext leading-tight" data-i18n="heroTitle">
+          Telegram Stars va Podarkalar
+        </h1>
+        <p class="text-xs sm:text-sm text-lightmuted dark:text-darkmuted max-w-md mx-auto leading-relaxed" data-i18n="heroSubtitle">
+          Parolsiz, xavfsiz va 1–5 daqiqa ichida to'g'ridan-to'g'ri Telegram hisobingizga yetkazib beriladi.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= STEP 1: RECIPIENT CARD ================= -->
+    <section id="recipientSection" class="stagger-card rounded-2xl bg-lights1 dark:bg-darks1 border border-lightborder dark:border-darkborder p-4 flex flex-col gap-3.5" style="animation-delay: 110ms;">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <label for="usernameInput" class="text-sm font-extrabold text-lighttext dark:text-darktext flex items-center gap-2">
+          <span class="w-6 h-6 rounded-lg bg-tgblue/15 text-tgblue flex items-center justify-center text-xs font-black">1</span>
+          <span data-i18n="recipientHeading">Qabul qiluvchi</span>
+        </label>
+
+        <!-- Sliding Segmented Toggle: O'zimga / Sovg'a qilish -->
+        <div class="relative grid grid-cols-2 p-1 rounded-xl bg-lights2 dark:bg-darks2 border border-lightborder dark:border-darkborder w-[228px]" role="group">
+          <div id="recipientModePill" class="sliding-pill absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-lights1 dark:bg-darks3 border border-lightborder dark:border-darkborder shadow-xs pointer-events-none"></div>
+          <button id="modeSelfBtn" type="button" class="relative z-10 py-1.5 px-2 text-xs font-bold rounded-lg transition-colors cursor-pointer text-center truncate" data-i18n="modeSelf">
+            O'zimga
+          </button>
+          <button id="modeGiftBtn" type="button" class="relative z-10 py-1.5 px-2 text-xs font-bold rounded-lg transition-colors cursor-pointer text-center truncate" data-i18n="modeGift">
+            Sovg'a qilish
+          </button>
+        </div>
+      </div>
+
+      <!-- @username Input with Fixed @ Badge & Valid Checkmark -->
+      <div id="usernameInputWrap" class="relative flex items-center rounded-xl bg-lights2 dark:bg-darks2 border border-lightborder dark:border-darkborder focus-within:border-tgblue focus-within:ring-2 focus-within:ring-tgblue/20 transition-all">
+        <div class="pl-2.5 pr-2 py-2 flex items-center">
+          <span class="w-8 h-8 rounded-lg bg-tgblue/15 text-tgblue font-black text-sm flex items-center justify-center select-none">@</span>
+        </div>
+        <input
+          id="usernameInput"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="sizning_username"
+          class="w-full py-3 pr-20 bg-transparent text-sm font-bold text-lighttext dark:text-darktext placeholder:text-lightmuted/60 dark:placeholder:text-darkmuted/60 focus:outline-none"
+        />
+        <!-- Valid Green Check Badge -->
+        <span id="usernameValidIcon" class="hidden absolute right-10 w-6 h-6 rounded-full bg-emeraldOk/15 text-emeraldOk items-center justify-center">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </span>
+        <!-- Clear Input Button -->
+        <button
+          id="clearUsernameBtn"
+          type="button"
+          class="hidden absolute right-2.5 w-7 h-7 rounded-lg hover:bg-lights3 dark:hover:bg-darks3 text-lightmuted dark:text-darkmuted flex items-center justify-center transition-colors cursor-pointer"
+          aria-label="Clear username"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Validation Error Text -->
+      <p id="usernameError" class="hidden text-xs font-semibold text-dangerRed flex items-center gap-1.5">
+        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span id="usernameErrorText"></span>
+      </p>
+
+      <!-- Live Validated Recipient Pill Preview -->
+      <div id="usernamePreview" class="hidden items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-tgblue/10 border border-tgblue/30">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="previewAvatar" class="w-8 h-8 rounded-full bg-tgblue text-white font-extrabold text-xs flex items-center justify-center shrink-0 uppercase">
+            U
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1">
+              <span id="previewHandle" class="text-xs font-extrabold text-lighttext dark:text-darktext truncate">@username</span>
+              <svg class="w-4 h-4 text-tgblue shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L14.8 4.2L18.4 4.1L19.6 7.5L22.5 9.6L21.4 13L22.5 16.4L19.6 18.5L18.4 21.9L14.8 21.8L12 24L9.2 21.8L5.6 21.9L4.4 18.5L1.5 16.4L2.6 13L1.5 9.6L4.4 7.5L5.6 4.1L9.2 4.2L12 2ZM10.8 16.2L16.8 10.2L15.4 8.8L10.8 13.4L8.6 11.2L7.2 12.6L10.8 16.2Z" />
+              </svg>
+            </div>
+            <p id="previewModeNote" class="text-[11px] font-medium text-lightmuted dark:text-darkmuted truncate"></p>
+          </div>
+        </div>
+        <span class="px-2 py-0.5 rounded-md bg-emeraldOk/15 text-emerald-700 dark:text-emeraldOk text-[10px] font-extrabold uppercase tracking-wide shrink-0" data-i18n="usernameValidBadge">
+          Tasdiqlandi
+        </span>
+      </div>
+    </section>
+
+    <!-- ================= STEP 2: CATALOG CARD (STARS / PODARKALAR) ================= -->
+    <section id="catalogSection" class="stagger-card rounded-2xl bg-lights1 dark:bg-darks1 border border-lightborder dark:border-darkborder p-4 flex flex-col gap-4" style="animation-delay: 180ms;">
+
+      <!-- Sliding Pill Main Tabs -->
+      <div class="relative grid grid-cols-2 p-1.5 rounded-2xl bg-lights2 dark:bg-darks2 border border-lightborder dark:border-darkborder" role="tablist">
+        <div id="mainTabPill" class="sliding-pill absolute top-1.5 bottom-1.5 left-1.5 w-[calc(50%-6px)] rounded-xl bg-lights1 dark:bg-darks3 border border-lightborder dark:border-darkborder shadow-xs pointer-events-none"></div>
+        <button
+          id="tabStarsBtn"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          class="relative z-10 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+        >
+          <span>⭐</span>
+          <span data-i18n="tabStars">Stars</span>
+        </button>
+        <button
+          id="tabGiftsBtn"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          class="relative z-10 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+        >
+          <span>🎁</span>
+          <span data-i18n="tabGifts">Podarkalar</span>
+        </button>
+      </div>
+
+      <!-- ===== PANEL A: TELEGRAM STARS ===== -->
+      <div id="starsTabPanel" class="flex flex-col gap-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-lighttext dark:text-darktext flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-stargold/15 text-stargold flex items-center justify-center text-xs font-black">2</span>
+            <span data-i18n="packagesHeading">Stars paketini tanlang</span>
+          </h2>
+          <span class="px-2.5 py-1 rounded-lg bg-emeraldOk/10 text-emerald-700 dark:text-emeraldOk text-[11px] font-extrabold" data-i18n="bestPrices">
+            Eng qulay narxlar
+          </span>
+        </div>
+
+        <!-- Stars Packages List -->
+        <div id="starsList" class="grid grid-cols-1 gap-2">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Divider -->
+        <div class="relative flex items-center py-0.5">
+          <div class="flex-grow border-t border-lightborder dark:border-darkborder"></div>
+          <span class="flex-shrink mx-3 text-[11px] font-bold uppercase tracking-wider text-lightmuted dark:text-darkmuted" data-i18n="orCustom">
+            yoki ixtiyoriy miqdor
+          </span>
+          <div class="flex-grow border-t border-lightborder dark:border-darkborder"></div>
+        </div>
+
+        <!-- Custom Stars Calculator -->
+        <div id="customStarsBox" class="rounded-2xl p-3.5 bg-lights2 dark:bg-darks2 border border-lightborder dark:border-darkborder transition-all duration-200 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="customStarsInput" class="text-xs font-extrabold text-lighttext dark:text-darktext flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-stargold" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z" />
+              </svg>
+              <span data-i18n="customLabel">Ixtiyoriy miqdor (50 – 10 000)</span>
+            </label>
+            <span id="customLivePrice" class="text-xs font-extrabold text-emeraldOk tabular-nums"></span>
+          </div>
+
+          <div class="relative">
+            <input
+              id="customStarsInput"
+              type="number"
+              inputmode="numeric"
+              min="50"
+              max="10000"
+              step="1"
+              placeholder="Masalan: 1500"
+              class="w-full px-3.5 py-3 pr-16 rounded-xl bg-lights1 dark:bg-darks1 border border-lightborder dark:border-darkborder text-sm font-extrabold text-lighttext dark:text-darktext placeholder:text-lightmuted/60 dark:placeholder:text-darkmuted/60 focus:outline-none focus:border-stargold focus:ring-2 focus:ring-stargold/25 transition-all tabular-nums"
+            />
+            <span class="absolute inset-y-0 right-3.5 flex items-center text-xs font-bold text-lightmuted dark:text-darkmuted pointer-events-none">
+              Stars
+            </span>
+          </div>
+
+          <!-- Quick Add Pill Buttons (+100, +500, +1 000) -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" data-add-stars="100" class="quick-chip px-3 py-1.5 rounded-lg bg-lights1 dark:bg-darks1 border border-lightborder dark:border-darkborder hover:border-stargold text-xs font-extrabold text-lighttext dark:text-darktext active:scale-95 transition-all cursor-pointer tabular-nums">
+              +100
+            </button>
+            <button type="button" data-add-stars="500" class="quick-chip px-3 py-1.5 rounded-lg bg-lights1 dark:bg-darks1 border border-lightborder dark:border-darkborder hover:border-stargold text-xs font-extrabold text-lighttext dark:text-darktext active:scale-95 transition-all cursor-pointer tabular-nums">
+              +500
+            </button>
+            <button type="button" data-add-stars="1000" class="quick-chip px-3 py-1.5 rounded-lg bg-lights1 dark:bg-darks1 border border-lightborder dark:border-darkborder hover:border-stargold text-xs font-extrabold text-lighttext dark:text-darktext active:scale-95 transition-all cursor-pointer tabular-nums">
+              +1 000
+            </button>
+          </div>
+
+          <p id="customError" class="hidden text-xs font-semibold text-dangerRed flex items-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="customErrorText"></span>
+          </p>
+        </div>
+      </div>
+
+      <!-- ===== PANEL B: PODARKALAR (11 TELEGRAM GIFTS WITH FLAT SVG ICONS) ===== -->
+      <div id="giftsTabPanel" class="hidden flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-lighttext dark:text-darktext flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-pink-500/15 text-pink-500 flex items-center justify-center text-xs font-black">2</span>
+            <span data-i18n="giftsHeading">Podarka tanlang</span>
+          </h2>
+          <span class="px-2.5 py-1 rounded-lg bg-lights2 dark:bg-darks2 border border-lightborder dark:border-darkborder text-[11px] font-bold text-lightmuted dark:text-darkmuted" data-i18n="giftsCountLabel">
+            11 xil sovg'a
+          </span>
+        </div>
+
+        <!-- 3-Col Mobile / 4-Col Desktop Grid -->
+        <div id="giftsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-2.5">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Gift Quantity Stepper (1 – 20) -->
+        <div class="rounded-2xl p-3.5 bg-lights2 dark:bg-darks2 border border-lightborder dark:border-darkborder flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="selectedGiftBadge" class="w-11 h-11 rounded-xl bg-lights1 dark:bg-darks1 border border-lightborder dark:border-darkborder flex items-center justify-center shrink-0">
+              <!-- Flat SVG injected by JS -->
+            </div>
+            <div class="min-w-0">
+              <p id="selectedGiftName" class="text-sm font-extrabold text-lighttext dark:text-darktext truncate">Yurak</p>
+              <p id="selectedGiftUnitPrice" class="text-xs font-bold text-emeraldOk tabular-nums">5 000 so'm / dona</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-lightmuted dark:text-darkmuted" data-i18n="qtyLabel">Miqdor:</span>
+            <div class="inline-flex items-center rounded-xl bg-lights1 dark:bg-darks1 border border-lightborder dark:border-darkborder p-1">
+              <button
+                id="qtyMinusBtn"
+                type="button"
+                class="w-8 h-8 rounded-lg flex items-center justify-center text-lighttext dark:text-darktext hover:bg-lights2 dark:hover:bg-darks3 active:scale-90 font-extrabold text-base transition-all cursor-pointer"
+                aria-label="Decrease quantity"
+              >
+                −
+              </button>
+              <span id="giftQtyDisplay" class="w-9 text-center text-sm font-extrabold text-lighttext dark:text-darktext tabular-nums select-none inline-block">1</span>
+              <button
+                id="qtyPlusBtn"
+                type="button"
+                class="w-8 h-8 rounded-lg flex items-center justify-center text-lighttext dark:text-darktext hover:bg-lights2 dark:hover:bg-darks3 active:scale-90 font-extrabold text-base transition-all cursor-pointer"
+                aria-label="Increase quantity"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Greeting & Anonymous Switch -->
+        <div class="rounded-2xl p-3.5 bg-lights2 dark:bg-darks2 border border-lightborder dark:border-darkborder flex flex-col gap-3">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="giftMessageInput" class="text-xs font-extrabold text-lighttext dark:text-darktext" data-i18n="giftMsgLabel">
+                Tabrik matni (ixtiyoriy)
+              </label>
+              <span id="giftCharCount" class="text-[11px] font-bold text-lightmuted dark:text-darkmuted tabular-nums">0/150</span>
+            </div>
+            <textarea
+              id="giftMessageInput"
+              rows="2"
+              maxlength="150"
+              placeholder="Tug'ilgan kuningiz bilan! 🎉"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-lights1 dark:bg-darks1 border border-lightborder dark:border-darkborder text-xs sm:text-sm font-medium text-lighttext dark:text-darktext placeholder:text-lightmuted/60 dark:placeholder:text-darkmuted/60 focus:outline-none focus:border-stargold focus:ring-2 focus:ring-stargold/25 resize-none transition-all"
+            ></textarea>
+          </div>
+
+          <label class="flex items-center justify-between gap-3 cursor-pointer select-none pt-2 border-t border-lightborder dark:border-darkborder">
+            <div class="flex flex-col">
+              <span class="text-xs font-extrabold text-lighttext dark:text-darktext" data-i18n="anonymousLabel">
+                Anonim yuborish
+              </span>
+              <span class="text-[11px] text-lightmuted dark:text-darkmuted" data-i18n="anonymousSub">
+                Qabul qiluvchiga ismingiz ko'rinmaydi
+              </span>
+            </div>
+            <div class="relative inline-flex items-center shrink-0">
+              <input id="anonymousToggle" type="checkbox" class="sr-only peer" />
+              <div class="w-11 h-6 rounded-full bg-lights3 dark:bg-darkborder peer-checked:bg-tgblue transition-colors"></div>
+              <div class="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white shadow-xs transition-transform peer-checked:translate-x-5"></div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Flat Trust Badges -->
+      <div class="grid grid-cols-3 gap-2 pt-1">
+        <div class="flex flex-col items-center text-center p-2.5 rounded-xl bg-lights2 dark:bg-darks2 border border-lightborder/70 dark:border-darkborder/70">
+          <svg class="w-4 h-4 text-tgblue" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span class="text-[11px] font-bold text-lighttext dark:text-darktext mt-1" data-i18n="trustNoPass">Parolsiz</span>
+        </div>
+        <div class="flex flex-col items-center text-center p-2.5 rounded-xl bg-lights2 dark:bg-darks2 border border-lightborder/70 dark:border-darkborder/70">
+          <svg class="w-4 h-4 text-stargold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span class="text-[11px] font-bold text-lighttext dark:text-darktext mt-1" data-i18n="trustFast">1–5 daqiqa</span>
+        </div>
+        <div class="flex flex-col items-center text-center p-2.5 rounded-xl bg-lights2 dark:bg-darks2 border border-lightborder/70 dark:border-darkborder/70">
+          <svg class="w-4 h-4 text-emeraldOk" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span class="text-[11px] font-bold text-lighttext dark:text-darktext mt-1" data-i18n="trustSupport">24/7 Admin</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ORDER HISTORY SECTION ================= -->
+    <section class="stagger-card rounded-2xl bg-lights1 dark:bg-darks1 border border-lightborder dark:border-darkborder p-4 flex flex-col gap-3" style="animation-delay: 250ms;">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm font-extrabold text-lighttext dark:text-darktext flex items-center gap-2">
+          <svg class="w-4 h-4 text-tgblue" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span data-i18n="historyHeading">Buyurtmalar tarixi</span>
+          <span id="historyCountBadge" class="px-2 py-0.5 rounded-full bg-lights2 dark:bg-darks2 border border-lightborder dark:border-darkborder text-[11px] font-extrabold text-lightmuted dark:text-darkmuted tabular-nums">0</span>
+        </h2>
+
+        <!-- Inline Two-Step Clear History -->
+        <div id="clearHistoryControls" class="hidden items-center gap-1.5">
+          <button
+            id="clearHistoryBtn"
+            type="button"
+            class="text-xs font-bold text-lightmuted dark:text-darkmuted hover:text-dangerRed transition-colors cursor-pointer px-2 py-1 rounded-lg"
+            data-i18n="clearHistory"
+          >
+            Tozalash
+          </button>
+          <div id="clearHistoryConfirmBox" class="hidden items-center gap-1">
+            <button
+              id="confirmClearBtn"
+              type="button"
+              class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-dangerRed text-white cursor-pointer"
+              data-i18n="confirmYes"
+            >
+              Ha
+            </button>
+            <button
+              id="cancelClearBtn"
+              type="button"
+              class="text-[11px] font-bold px-2 py-1 rounded-lg bg-lights2 dark:bg-darks2 text-lightmuted dark:text-darkmuted cursor-pointer"
+              data-i18n="confirmNo"
+            >
+              Yo'q
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="orderHistoryList" class="flex flex-col gap-2.5">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ================= FAQ ACCORDION SECTION ================= -->
+    <section class="stagger-card rounded-2xl bg-lights1 dark:bg-darks1 border border-lightborder dark:border-darkborder p-4 flex flex-col gap-3" style="animation-delay: 310ms;">
+      <h2 class="text-sm font-extrabold text-lighttext dark:text-darktext flex items-center gap-2">
+        <svg class="w-4 h-4 text-stargold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span data-i18n="faqHeading">Ko'p so'raladigan savollar</span>
+      </h2>
+
+      <div id="faqContainer" class="flex flex-col gap-2">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="stagger-card pt-1 pb-2 text-center flex flex-col items-center gap-2" style="animation-delay: 360ms;">
+      <a
+        href="https://t.me/Admtezstars"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lights1 dark:bg-darks1 border border-lightborder dark:border-darkborder hover:border-tgblue text-tgblue text-xs font-extrabold transition-all active:scale-95"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
+        </svg>
+        <span data-i18n="footerSupport">Qo'llab-quvvatlash: @Admtezstars</span>
+      </a>
+      <p class="text-[11px] font-medium text-lightmuted dark:text-darkmuted" data-i18n="footerCopyright">
+        © 2026 TezStars. Barcha huquqlar himoyalangan.
+      </p>
+    </footer>
+  </main>
+
+  <!-- ================= STICKY BOTTOM CHECKOUT BAR ================= -->
+  <div class="fixed bottom-0 inset-x-0 z-40 bg-lights1/95 dark:bg-darks1/95 backdrop-blur-md border-t border-lightborder dark:border-darkborder px-4 py-3">
+    <div class="w-full max-w-[640px] mx-auto flex items-center justify-between gap-3">
+      <div class="flex flex-col min-w-0">
+        <span id="stickyItemSummary" class="text-[11px] sm:text-xs font-bold text-lightmuted dark:text-darkmuted truncate">
+          ⭐ 250 Stars
+        </span>
+        <span id="stickyTotalPrice" class="text-base sm:text-lg font-black text-emeraldOk leading-tight truncate tabular-nums origin-left">
+          50 000 so'm
+        </span>
+      </div>
+
+      <button
+        id="openCheckoutBtn"
+        type="button"
+        class="shrink-0 py-3 px-5 sm:px-6 rounded-xl bg-tgblue hover:bg-tgblueDark active:scale-[0.97] text-white font-extrabold text-xs sm:text-sm shadow-[0_8px_20px_-4px_rgba(42,171,238,0.45)] transition-all flex items-center gap-2 cursor-pointer"
+      >
+        <span data-i18n="checkoutBtn">Buyurtma berish</span>
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= CHECKOUT & CELEBRATORY SUCCESS MODAL ================= -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-xs">
+    <div id="modalDialog" class="w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl bg-lights1 dark:bg-darks1 border-t sm:border border-lightborder dark:border-darkborder p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+
+      <!-- STEP 1: ORDER CONFIRMATION & PAYMENT -->
+      <div id="modalStepCheckout" class="flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-lighttext dark:text-darktext" data-i18n="modalTitle">
+              Buyurtmani tasdiqlash
+            </h3>
+            <p id="modalOrderIdPreview" class="text-[11px] font-mono font-extrabold text-tgblue mt-0.5">#TZ-0000</p>
+          </div>
+          <button
+            id="closeModalBtn"
+            type="button"
+            class="w-8 h-8 rounded-xl bg-lights2 dark:bg-darks2 text-lightmuted dark:text-darkmuted hover:text-lighttext dark:hover:text-darktext flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Close modal"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="rounded-2xl bg-lights2 dark:bg-darks2 border border-lightborder dark:border-darkborder p-3.5 flex flex-col gap-2.5 text-xs sm:text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-lightmuted dark:text-darkmuted font-medium" data-i18n="summaryProduct">Mahsulot</span>
+            <span id="summaryProduct" class="font-extrabold text-stargold text-right">⭐ 250 Stars</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-lightmuted dark:text-darkmuted font-medium" data-i18n="summaryRecipient">Qabul qiluvchi</span>
+            <span id="summaryUsername" class="font-extrabold text-tgblue">@username</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-lightmuted dark:text-darkmuted font-medium" data-i18n="summaryType">Buyurtma turi</span>
+            <span id="summaryMode" class="font-bold text-lighttext dark:text-darktext">O'zimga</span>
+          </div>
+          <div id="summaryGiftMsgRow" class="hidden items-start justify-between gap-2">
+            <span class="text-lightmuted dark:text-darkmuted font-medium shrink-0" data-i18n="summaryGiftMsg">Tabrik</span>
+            <span id="summaryGiftMsg" class="font-semibold text-lighttext dark:text-darktext text-right break-words max-w-[220px]"></span>
+          </div>
+          <div id="summaryAnonRow" class="hidden items-center justify-between gap-2">
+            <span class="text-lightmuted dark:text-darkmuted font-medium" data-i18n="summaryAnon">Anonim</span>
+            <span id="summaryAnonVal" class="font-extrabold text-stargold">Ha</span>
+          </div>
+          <div class="border-t border-lightborder dark:border-darkborder pt-2.5 flex items-center justify-between">
+            <span class="font-extrabold text-lighttext dark:text-darktext" data-i18n="summaryTotal">Jami to'lov</span>
+            <span id="summaryPrice" class="text-base font-black text-emeraldOk tabular-nums">50 000 so'm</span>
+          </div>
+        </div>
+
+        <!-- Flat Payment Method Cards -->
+        <div class="flex flex-col gap-2">
+          <span class="text-xs font-extrabold text-lighttext dark:text-darktext" data-i18n="selectPayment">
+            To'lov usulini tanlang
+          </span>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-payment="Click" class="payment-method-btn p-2.5 rounded-2xl border flex flex-col items-center gap-1.5 transition-all cursor-pointer active:scale-95">
+              <div class="w-10 h-10 rounded-xl bg-[#00AEEF] text-white font-black text-[10px] tracking-tight flex items-center justify-center">
+                CLICK
+              </div>
+              <span class="text-xs font-extrabold text-lighttext dark:text-darktext">Click</span>
+            </button>
+            <button type="button" data-payment="Payme" class="payment-method-btn p-2.5 rounded-2xl border flex flex-col items-center gap-1.5 transition-all cursor-pointer active:scale-95">
+              <div class="w-10 h-10 rounded-xl bg-[#14B8A6] text-white font-black text-[10px] tracking-tight flex items-center justify-center">
+                PAYME
+              </div>
+              <span class="text-xs font-extrabold text-lighttext dark:text-darktext">Payme</span>
+            </button>
+            <button type="button" data-payment="Uzum Bank" class="payment-method-btn p-2.5 rounded-2xl border flex flex-col items-center gap-1.5 transition-all cursor-pointer active:scale-95">
+              <div class="w-10 h-10 rounded-xl bg-[#7C3AED] text-white font-black text-[10px] tracking-tight flex items-center justify-center">
+                UZUM
+              </div>
+              <span class="text-xs font-extrabold text-lighttext dark:text-darktext">Uzum</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Confirm & Send CTA -->
+        <button
+          id="sendToTelegramBtn"
+          type="button"
+          class="w-full py-3.5 px-4 rounded-2xl bg-tgblue hover:bg-tgblueDark active:scale-[0.98] text-white font-extrabold text-sm shadow-[0_8px_20px_-4px_rgba(42,171,238,0.45)] transition-all flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
+          </svg>
+          <span data-i18n="sendToAdminBtn">@Admtezstars ga yuborish</span>
+        </button>
+      </div>
+
+      <!-- STEP 2: CELEBRATORY SUCCESS SCREEN -->
+      <div id="modalStepSuccess" class="hidden flex-col items-center text-center gap-4 py-1">
+        <!-- Animated Checkmark + Flat Confetti Spark Burst -->
+        <div id="checkmarkContainer" class="relative w-20 h-20 flex items-center justify-center">
+          <!-- Flat Confetti Sparks -->
+          <span class="confetti-piece absolute w-2.5 h-2.5 rounded-sm bg-stargold opacity-0" style="--tx: -38px; --ty: -28px; --rot: 45deg;"></span>
+          <span class="confetti-piece absolute w-2 h-2 rounded-full bg-tgblue opacity-0" style="--tx: 40px; --ty: -26px; --rot: -30deg;"></span>
+          <span class="confetti-piece absolute w-2.5 h-2.5 rounded-sm bg-emeraldOk opacity-0" style="--tx: -42px; --ty: 18px; --rot: 70deg;"></span>
+          <span class="confetti-piece absolute w-2 h-2 rounded-full bg-pink-500 opacity-0" style="--tx: 42px; --ty: 20px; --rot: -60deg;"></span>
+          <span class="confetti-piece absolute w-2 h-2 rounded-sm bg-stargold opacity-0" style="--tx: 0px; --ty: -44px; --rot: 90deg;"></span>
+          <span class="confetti-piece absolute w-2 h-2 rounded-full bg-tgblue opacity-0" style="--tx: -16px; --ty: 40px; --rot: 25deg;"></span>
+          <span class="confetti-piece absolute w-2.5 h-2.5 rounded-sm bg-emeraldOk opacity-0" style="--tx: 20px; --ty: 38px; --rot: -45deg;"></span>
+
+          <svg class="w-16 h-16 relative z-10" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="28" cy="28" r="25" fill="rgba(16, 185, 129, 0.14)" />
+            <circle class="checkmark-circle" cx="28" cy="28" r="25" stroke="#10B981" stroke-width="3" stroke-linecap="round" />
+            <path class="checkmark-check" d="M17.5 28.5L24.5 35.5L39 21" stroke="#10B981" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <div class="space-y-1">
+          <h3 class="text-lg font-black text-lighttext dark:text-darktext" data-i18n="successTitle">
+            Buyurtma shakllantirildi!
+          </h3>
+          <p class="text-xs sm:text-sm text-lightmuted dark:text-darkmuted leading-relaxed" data-i18n="successDesc">
+            Agar Telegram avtomatik ochilmagan bo'lsa, quyidagi tugma orqali @Admtezstars ga yuboring yoki matnni nusxalang.
+          </p>
+        </div>
+
+        <!-- Formatted Order Preview -->
+        <pre id="successOrderPreview" class="w-full text-left text-[11px] leading-relaxed font-mono whitespace-pre-wrap rounded-2xl bg-lights2 dark:bg-darks2 border border-lightborder dark:border-darkborder p-3.5 text-lighttext dark:text-darktext max-h-44 overflow-y-auto"></pre>
+
+        <!-- Fallback Link + Copy + Close -->
+        <div class="w-full flex flex-col gap-2">
+          <a
+            id="directTelegramLink"
+            href="https://t.me/Admtezstars"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full py-3.5 px-4 rounded-2xl bg-tgblue hover:bg-tgblueDark active:scale-[0.98] text-white font-extrabold text-sm shadow-[0_8px_20px_-4px_rgba(42,171,238,0.45)] transition-all flex items-center justify-center gap-2"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
+            </svg>
+            <span data-i18n="goToAdminBtn">Telegram (@Admtezstars) ga o'tish</span>
+          </a>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              id="copyOrderTextBtn"
+              type="button"
+              class="py-3 px-3 rounded-2xl bg-lights2 dark:bg-darks2 border border-lightborder dark:border-darkborder hover:border-tgblue text-lighttext dark:text-darktext font-extrabold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-tgblue shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span data-i18n="copyTextBtn">Matnni nusxalash</span>
+            </button>
+            <button
+              id="closeSuccessBtn"
+              type="button"
+              class="py-3 px-3 rounded-2xl bg-lights3 dark:bg-darks3 text-lighttext dark:text-darktext font-extrabold text-xs active:scale-95 transition-all cursor-pointer"
+              data-i18n="doneBtn"
+            >
+              Yopish
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FLOATING TOAST ================= -->
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-darkbg dark:bg-lights1 text-white dark:text-lighttext text-xs font-extrabold shadow-xl whitespace-nowrap">
+    <span class="w-2 h-2 rounded-full bg-emeraldOk"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- ================= APPLICATION JAVASCRIPT (ES6+) ================= -->
+  <script>
+    'use strict';
+
+    /* =========================================================================
+       1. CONFIGURATION & PRICING CONSTANTS
+       ========================================================================= */
+    const ADMIN_USERNAME = 'Admtezstars';
+    const PRICE_PER_STAR = 189;
+    const MARKUP = 2800;
+    const MIN_STARS = 50;
+    const MAX_STARS = 10000;
+    const MIN_GIFT_QTY = 1;
+    const MAX_GIFT_QTY = 20;
+
+    /**
+     * Custom Stars calculator formula (rounded to nearest 100 so'm).
+     */
+    function calculateCustomStarsPrice(qty) {
+      return Math.round((qty * PRICE_PER_STAR + MARKUP) / 100) * 100;
+    }
+
+    /**
+     * 11 Ready-made Stars Packages
+     */
+    const STARS_PACKAGES = [
+      { amount: 50,   oldPrice: 14500,   price: 13000,  starsIcon: 1 },
+      { amount: 75,   oldPrice: 19900,   price: 17900,  starsIcon: 2 },
+      { amount: 100,  oldPrice: 25000,   price: 23500,  starsIcon: 2 },
+      { amount: 150,  oldPrice: 35000,   price: 34000,  starsIcon: 3 },
+      { amount: 200,  oldPrice: 45500,   price: 43500,  starsIcon: 3 },
+      { amount: 250,  oldPrice: 56000,   price: 53000,  starsIcon: 3, popular: true },
+      { amount: 350,  oldPrice: 76000,   price: 69000,  starsIcon: 3 },
+      { amount: 500,  oldPrice: 108000,  price: 99500,  starsIcon: 3 },
+      { amount: 1000, oldPrice: 212000,  price: 192000, starsIcon: 3 },
+      { amount: 2500, oldPrice: 520000,  price: 475000, starsIcon: 3 },
+      { amount: 5000, oldPrice: 1030000, price: 958000, starsIcon: 3 },
+    ];
+
+    /**
+     * 11 Telegram Gifts / Podarkalar (Custom Flat Vector SVGs — ZERO GRADIENTS)
+     */
+    const GIFTS_CATALOG = [
+      { id: 'heart',     emoji: '💝', uz: 'Yurak',         ru: 'Сердце',     oldPrice: 6500,  price: 5000,  tint: 'bg-pink-500/15' },
+      { id: 'bear',      emoji: '🧸', uz: 'Ayiqcha',       ru: 'Мишка',      oldPrice: 6500,  price: 5000,  tint: 'bg-amber-500/15' },
+      { id: 'giftbox',   emoji: '🎁', uz: "Sovg'a qutisi", ru: 'Подарок',    oldPrice: 9000,  price: 7200,  tint: 'bg-red-500/15' },
+      { id: 'rose',      emoji: '🌹', uz: 'Atirgul',       ru: 'Роза',       oldPrice: 9000,  price: 7200,  tint: 'bg-rose-500/15' },
+      { id: 'cake',      emoji: '🎂', uz: 'Tort',          ru: 'Торт',       oldPrice: 14900, price: 12400, tint: 'bg-yellow-500/15' },
+      { id: 'bouquet',   emoji: '💐', uz: 'Guldasta',      ru: 'Букет',      oldPrice: 14900, price: 12400, tint: 'bg-purple-500/15' },
+      { id: 'rocket',    emoji: '🚀', uz: 'Raketa',        ru: 'Ракета',     oldPrice: 14900, price: 12400, tint: 'bg-sky-500/15' },
+      { id: 'champagne', emoji: '🍾', uz: 'Shampan',       ru: 'Шампанское', oldPrice: 14900, price: 12400, tint: 'bg-emerald-500/15' },
+      { id: 'trophy',    emoji: '🏆', uz: 'Kubok',         ru: 'Кубок',      oldPrice: 25900, price: 22400, tint: 'bg-stargold/15' },
+      { id: 'ring',      emoji: '💍', uz: 'Uzuk',          ru: 'Кольцо',     oldPrice: 25900, price: 22400, tint: 'bg-blue-500/15' },
+      { id: 'diamond',   emoji: '💎', uz: 'Olmos',         ru: 'Алмаз',      oldPrice: 25900, price: 22400, tint: 'bg-cyan-500/15' },
+    ];
+
+    /**
+     * Returns a crisp, bold, strictly-flat SVG illustration for each Telegram Gift (ZERO GRADIENTS).
+     */
+    function getGiftSvg(id, sizeClass = 'w-9 h-9') {
+      const icons = {
+        heart: `
+          <svg class="${sizeClass}" viewBox="0 0 40 40" fill="none">
+            <path d="M20 35C20 35 6 26.2 6 15.2C6 10.7 9.5 7.5 13.7 7.5C16.5 7.5 18.8 9 20 11.1C21.2 9 23.5 7.5 26.3 7.5C30.5 7.5 34 10.7 34 15.2C34 26.2 20 35 20 35Z" fill="#EC4899"/>
+            <path d="M13 13.5C11.4 13.5 10.3 14.7 10.3 16.4" stroke="#FBCFE8" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="17.5" y="13" width="5" height="17" rx="1" fill="#FFB800"/>
+            <rect x="8" y="17.5" width="24" height="4.2" rx="1" fill="#FFB800"/>
+            <circle cx="20" cy="19.5" r="3" fill="#F59E0B"/>
+          </svg>`,
+        bear: `
+          <svg class="${sizeClass}" viewBox="0 0 40 40" fill="none">
+            <circle cx="11.5" cy="12" r="4.5" fill="#B4723C"/>
+            <circle cx="28.5" cy="12" r="4.5" fill="#B4723C"/>
+            <circle cx="11.5" cy="12" r="2.2" fill="#E3B387"/>
+            <circle cx="28.5" cy="12" r="2.2" fill="#E3B387"/>
+            <ellipse cx="20" cy="28" rx="9" ry="7.5" fill="#B4723C"/>
+            <ellipse cx="20" cy="28.5" rx="5" ry="4.5" fill="#E3B387"/>
+            <circle cx="20" cy="17.5" r="9" fill="#C98349"/>
+            <ellipse cx="20" cy="20" rx="4.2" ry="3.2" fill="#F2D2B4"/>
+            <circle cx="16.5" cy="16" r="1.3" fill="#1E1B18"/>
+            <circle cx="23.5" cy="16" r="1.3" fill="#1E1B18"/>
+            <ellipse cx="20" cy="18.6" rx="1.6" ry="1.1" fill="#3B2314"/>
+          </svg>`,
+        giftbox: `
+          <svg class="${sizeClass}" viewBox="0 0 40 40" fill="none">
+            <rect x="8" y="18" width="24" height="16" rx="3" fill="#EF4444"/>
+            <rect x="6.5" y="13" width="27" height="6" rx="2" fill="#DC2626"/>
+            <rect x="17.5" y="13" width="5" height="21" fill="#FFB800"/>
+            <path d="M20 13C20 13 14.5 7 11.5 9.5C9.5 11.2 13 13 20 13Z" fill="#FFB800"/>
+            <path d="M20 13C20 13 25.5 7 28.5 9.5C30.5 11.2 27 13 20 13Z" fill="#FFB800"/>
+          </svg>`,
+        rose: `
+          <svg class="${sizeClass}" viewBox="0 0 40 40" fill="none">
+            <path d="M20 20V35" stroke="#10B981" stroke-width="3" stroke-linecap="round"/>
+            <path d="M20 29C15.5 29 12.5 26 12.5 23C16 23 19.2 25.2 20 29Z" fill="#10B981"/>
+            <path d="M20 27C24.5 27 27.5 24 27.5 21C24 21 20.8 23.2 20 27Z" fill="#059669"/>
+            <path d="M12.5 13C12.5 18.5 15.8 22 20 22C24.2 22 27.5 18.5 27.5 13C27.5 9.5 24.5 7 20 7C15.5 7 12.5 9.5 12.5 13Z" fill="#F43F5E"/>
+            <path d="M16 11.5C16 9.8 17.8 8.5 20 8.5C22.2 8.5 24 9.8 24 11.5C24 13.5 22 15 20 15C18 15 16 13.5 16 11.5Z" fill="#BE123C"/>
+          </svg>`,
+        cake: `
+          <svg class="${sizeClass}" viewBox="0 0 40 40" fill="none">
+            <rect x="7" y="21" width="26" height="13" rx="3" fill="#F59E0B"/>
+            <rect x="7" y="19" width="26" height="6" rx="2.5" fill="#FFF7ED"/>
+            <circle cx="12" cy="24" r="2" fill="#FFF7ED"/>
+            <circle cx="20" cy="24.5" r="2" fill="#FFF7ED"/>
+            <circle cx="28" cy="24" r="2" fill="#FFF7ED"/>
+            <rect x="13" y="12" width="2.6" height="7" rx="1" fill="#2AABEE"/>
+            <rect x="18.7" y="11" width="2.6" height="8" rx="1" fill="#EC4899"/>
+            <rect x="24.4" y="12" width="2.6" height="7" rx="1" fill="#10B981"/>
+            <circle cx="14.3" cy="9.5" r="1.8" fill="#FFB800"/>
+            <circle cx="20" cy="8.5" r="1.8" fill="#FFB800"/>
+            <circle cx="25.7" cy="9.5" r="1.8" fill="#FFB800"/>
+          </svg>`,
+        bouquet: `
+          <svg class="${sizeClass}" viewBox="0 0 40 40" fill="none">
+            <path d="M13 21L20 35L27 21H13Z" fill="#F59E0B"/>
+            <path d="M16 21L20 35L24 21H16Z" fill="#D97706"/>
+            <circle cx="13.5" cy="15" r="5" fill="#EC4899"/>
+            <circle cx="26.5" cy="15" r="5" fill="#A855F7"/>
+            <circle cx="20" cy="11.5" r="5.5" fill="#F43F5E"/>
+            <circle cx="20" cy="11.5" r="2" fill="#FFB800"/>
+            <circle cx="13.5" cy="15" r="1.8" fill="#FDE047"/>
+            <circle cx="26.5" cy="15" r="1.8" fill="#FDE047"/>
+          </svg>`,
+        rocket: `
+          <svg class="${sizeClass}" viewBox="0 0 40 40" fill="none">
+            <path d="M14 27L9 31L13 31.5L15 35L17 29.5L14 27Z" fill="#FFB800"/>
+            <path d="M29.5 10.5C23.5 10.5 17.5 14 13.5 20L20 26.5C26 22.5 29.5 16.5 29.5 10.5Z" fill="#E2E8F0"/>
+            <path d="M29.5 10.5C26.5 10.5 23.8 11.4 21.5 13L27 18.5C28.6 16.2 29.5 13.5 29.5 10.5Z" fill="#EF4444"/>
+            <path d="M13.5 20L9 21.5L12.5 25L13.5 20Z" fill="#2AABEE"/>
+            <path d="M20 26.5L18.5 31L15 27.5L20 26.5Z" fill="#2AABEE"/>
+            <circle cx="21.5" cy="18.5" r="2.8" fill="#2AABEE"/>
+          </svg>`,
+        champagne: `
+          <svg class="${sizeClass}" viewBox="0 0 40 40" fill="none">
+            <rect x="16.5" y="6" width="7" height="5" rx="1.5" fill="#FFB800"/>
+            <path d="M17 11H23L24 17C26.5 18.5 27.5 21 27.5 24V33C27.5 34.1 26.6 35 25.5 35H14.5C13.4 35 12.5 34.1 12.5 33V24C12.5 21 13.5 18.5 16 17L17 11Z" fill="#10B981"/>
+            <rect x="15" y="22.5" width="10" height="7" rx="1.5" fill="#FEF3C7"/>
+            <rect x="17" y="25" width="6" height="2" rx="1" fill="#F59E0B"/>
+          </svg>`,
+        trophy: `
+          <svg class="${sizeClass}" viewBox="0 0 40 40" fill="none">
+            <path d="M12 10H8.5C8.5 15.5 10.5 18.5 14 19" stroke="#FFB800" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M28 10H31.5C31.5 15.5 29.5 18.5 26 19" stroke="#FFB800" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M12 8H28V16C28 20.5 24.5 24 20 24C15.5 24 12 20.5 12 16V8Z" fill="#FFB800"/>
+            <rect x="18" y="24" width="4" height="6" fill="#E09F00"/>
+            <rect x="13" y="29.5" width="14" height="4.5" rx="1.5" fill="#92400E"/>
+            <path d="M20 11.5L21.3 14.2L24.2 14.6L22.1 16.6L22.6 19.5L20 18.1L17.4 19.5L17.9 16.6L15.8 14.6L18.7 14.2L20 11.5Z" fill="#FFFBEB"/>
+          </svg>`,
+        ring: `
+          <svg class="${sizeClass}" viewBox="0 0 40 40" fill="none">
+            <circle cx="20" cy="24" r="9.5" stroke="#94A3B8" stroke-width="3.6"/>
+            <path d="M15.5 10.5L20 6.5L24.5 10.5L20 15.5L15.5 10.5Z" fill="#2AABEE"/>
+            <path d="M15.5 10.5H24.5L20 15.5L15.5 10.5Z" fill="#38BDF8"/>
+          </svg>`,
+        diamond: `
+          <svg class="${sizeClass}" viewBox="0 0 40 40" fill="none">
+            <path d="M12 9H28L34 17L20 34L6 17L12 9Z" fill="#2AABEE"/>
+            <path d="M12 9H28L25 17H15L12 9Z" fill="#7DD3FC"/>
+            <path d="M15 17H25L20 34L15 17Z" fill="#0284C7"/>
+          </svg>`,
+      };
+      return icons[id] || icons.heart;
+    }
+
+    /* =========================================================================
+       2. LOCALIZATION (UZ / RU)
+       ========================================================================= */
+    const TRANSLATIONS = {
+      uz: {
+        splashTagline: "Tezkor Stars & Podarkalar",
+        splashSkip: "O'tkazib yuborish uchun bosing",
+        brandSubtitle: "Telegram Store",
+        liveStatus: "Tezkor yetkazib berish • 24/7",
+        heroTitle: "Telegram Stars va Podarkalar",
+        heroSubtitle: "Parolsiz, xavfsiz va 1–5 daqiqa ichida to'g'ridan-to'g'ri Telegram hisobingizga yetkazib beriladi.",
+        recipientHeading: "Qabul qiluvchi",
+        modeSelf: "O'zimga",
+        modeGift: "Sovg'a qilish",
+        usernamePlaceholderSelf: "sizning_username",
+        usernamePlaceholderGift: "dostingiz_username",
+        usernameValidBadge: "Tasdiqlandi",
+        previewNoteSelf: "Buyurtma shaxsiy hisobingizga yuboriladi",
+        previewNoteGift: "Do'stingizga sovg'a sifatida yuboriladi",
+        errUsernameEmpty: "Iltimos, Telegram @username kiriting.",
+        errUsernameInvalid: "Username 5–32 belgidan iborat bo'lishi kerak (harflar, raqamlar va _).",
+        tabStars: "Stars",
+        tabGifts: "Podarkalar",
+        packagesHeading: "Stars paketini tanlang",
+        bestPrices: "Eng qulay narxlar",
+        popularBadge: "Ommabop",
+        orCustom: "yoki ixtiyoriy miqdor",
+        customLabel: "Ixtiyoriy miqdor (50 – 10 000)",
+        customPlaceholder: "Masalan: 1500",
+        errCustomMin: "Minimal miqdor — 50 Stars.",
+        errCustomMax: "Maksimal miqdor — 10 000 Stars.",
+        errCustomInvalid: "50 dan 10 000 gacha butun son kiriting.",
+        giftsHeading: "Podarka tanlang",
+        giftsCountLabel: "11 xil sovg'a",
+        qtyLabel: "Miqdor:",
+        perUnit: "dona",
+        giftMsgLabel: "Tabrik matni (ixtiyoriy)",
+        giftMsgPlaceholder: "Tug'ilgan kuningiz bilan! 🎉",
+        anonymousLabel: "Anonim yuborish",
+        anonymousSub: "Qabul qiluvchiga ismingiz ko'rinmaydi",
+        currency: "so'm",
+        checkoutBtn: "Buyurtma berish",
+        trustNoPass: "Parolsiz",
+        trustFast: "1–5 daqiqa",
+        trustSupport: "24/7 Admin",
+        historyHeading: "Buyurtmalar tarixi",
+        clearHistory: "Tozalash",
+        confirmYes: "Ha",
+        confirmNo: "Yo'q",
+        historyEmptyTitle: "Hozircha buyurtmalar yo'q",
+        historyEmptySub: "Stars yoki Podarka buyurtma qiling — tarix shu yerda saqlanadi.",
+        statusSent: "Yuborildi",
+        repeatOrderBtn: "Qayta buyurtma",
+        faqHeading: "Ko'p so'raladigan savollar",
+        footerSupport: "Qo'llab-quvvatlash: @Admtezstars",
+        footerCopyright: "© 2026 TezStars. Barcha huquqlar himoyalangan.",
+        modalTitle: "Buyurtmani tasdiqlash",
+        summaryProduct: "Mahsulot",
+        summaryRecipient: "Qabul qiluvchi",
+        summaryType: "Buyurtma turi",
+        summaryGiftMsg: "Tabrik matni",
+        summaryAnon: "Anonim yuborish",
+        summaryTotal: "Jami to'lov",
+        selectPayment: "To'lov usulini tanlang",
+        sendToAdminBtn: "@Admtezstars ga yuborish",
+        successTitle: "Buyurtma shakllantirildi!",
+        successDesc: "Agar Telegram avtomatik ochilmagan bo'lsa, quyidagi tugma orqali @Admtezstars ga yuboring yoki matnni nusxalang.",
+        goToAdminBtn: "Telegram (@Admtezstars) ga o'tish",
+        copyTextBtn: "Matnni nusxalash",
+        doneBtn: "Yopish",
+        yesWord: "Ha",
+        copiedToast: "Nusxalandi!",
+        repeatToast: "Buyurtma ma'lumotlari to'ldirildi!",
+        msgHeader: "⚡ YANGI BUYURTMA — TezStars",
+        msgOrderId: "Buyurtma ID",
+        msgProduct: "Mahsulot",
+        msgQty: "Miqdor",
+        msgRecipient: "Qabul qiluvchi",
+        msgType: "Turi",
+        msgPayment: "To'lov usuli",
+        msgGiftText: "Tabrik matni",
+        msgAnon: "Anonim",
+        msgTotal: "Jami summa",
+        faqs: [
+          {
+            q: "Stars va Podarkalar qancha vaqtda yetkazib beriladi?",
+            a: "To'lov @Admtezstars admini tomonidan tasdiqlangandan so'ng Stars va Podarkalar odatda 1–5 daqiqa ichida ko'rsatilgan Telegram hisobiga yetkazib beriladi.",
+          },
+          {
+            q: "@Admtezstars orqali to'lov qanday amalga oshiriladi?",
+            a: "Kerakli paket yoki podarkani tanlab «Buyurtma berish» tugmasini bosing. Tayyor buyurtma xabari @Admtezstars chatiga ochiladi. Admin sizga Click, Payme yoki Uzum Bank rekvizitlarini beradi.",
+          },
+          {
+            q: "Telegram parolim yoki SMS-kodim kerak bo'ladimi?",
+            a: "Yo'q! Hech qachon parol yoki kirish kodi so'ralmaydi. Xavfsiz yetkazib berish uchun faqat qabul qiluvchining @username manzili kifoya.",
+          },
+          {
+            q: "Podarkani anonim tarzda yuborish mumkinmi?",
+            a: "Ha! «Podarkalar» bo'limida xohlagan sovg'ani tanlab, tabrik matni yozishingiz va «Anonim yuborish» tugmasini yoqishingiz mumkin.",
+          },
+        ],
+      },
+      ru: {
+        splashTagline: "Быстрые Stars и Подарки",
+        splashSkip: "Нажмите, чтобы пропустить",
+        brandSubtitle: "Telegram Store",
+        liveStatus: "Быстрая доставка • 24/7",
+        heroTitle: "Telegram Stars и Подарки",
+        heroSubtitle: "Без пароля, безопасно и с доставкой на Telegram-аккаунт за 1–5 минут.",
+        recipientHeading: "Получатель",
+        modeSelf: "Себе",
+        modeGift: "Подарить",
+        usernamePlaceholderSelf: "ваш_username",
+        usernamePlaceholderGift: "username_друга",
+        usernameValidBadge: "Проверено",
+        previewNoteSelf: "Заказ поступит на ваш личный аккаунт",
+        previewNoteGift: "Будет отправлено в подарок другу",
+        errUsernameEmpty: "Пожалуйста, введите Telegram @username.",
+        errUsernameInvalid: "Username должен содержать 5–32 символа (латиница, цифры и _).",
+        tabStars: "Stars",
+        tabGifts: "Подарки",
+        packagesHeading: "Выберите пакет Stars",
+        bestPrices: "Выгодные цены",
+        popularBadge: "Популярный",
+        orCustom: "или своё количество",
+        customLabel: "Своё количество (50 – 10 000)",
+        customPlaceholder: "Например: 1500",
+        errCustomMin: "Минимальное количество — 50 Stars.",
+        errCustomMax: "Максимальное количество — 10 000 Stars.",
+        errCustomInvalid: "Введите целое число от 50 до 10 000.",
+        giftsHeading: "Выберите подарок",
+        giftsCountLabel: "11 подарков",
+        qtyLabel: "Кол-во:",
+        perUnit: "шт",
+        giftMsgLabel: "Текст поздравления (необязательно)",
+        giftMsgPlaceholder: "С днём рождения! 🎉",
+        anonymousLabel: "Отправить анонимно",
+        anonymousSub: "Получатель не увидит ваше имя",
+        currency: "сум",
+        checkoutBtn: "Оформить заказ",
+        trustNoPass: "Без пароля",
+        trustFast: "1–5 минут",
+        trustSupport: "24/7 Админ",
+        historyHeading: "История заказов",
+        clearHistory: "Очистить",
+        confirmYes: "Да",
+        confirmNo: "Нет",
+        historyEmptyTitle: "Заказов пока нет",
+        historyEmptySub: "Оформите заказ на Stars или Подарок — история появится здесь.",
+        statusSent: "Отправлен",
+        repeatOrderBtn: "Повторить",
+        faqHeading: "Частые вопросы",
+        footerSupport: "Поддержка: @Admtezstars",
+        footerCopyright: "© 2026 TezStars. Все права защищены.",
+        modalTitle: "Подтверждение заказа",
+        summaryProduct: "Товар",
+        summaryRecipient: "Получатель",
+        summaryType: "Тип заказа",
+        summaryGiftMsg: "Поздравление",
+        summaryAnon: "Анонимно",
+        summaryTotal: "Итого к оплате",
+        selectPayment: "Выберите способ оплаты",
+        sendToAdminBtn: "Отправить @Admtezstars",
+        successTitle: "Заказ сформирован!",
+        successDesc: "Если Telegram не открылся автоматически, перейдите к @Admtezstars по кнопке ниже или скопируйте текст заказа.",
+        goToAdminBtn: "Перейти в Telegram (@Admtezstars)",
+        copyTextBtn: "Скопировать текст",
+        doneBtn: "Закрыть",
+        yesWord: "Да",
+        copiedToast: "Скопировано!",
+        repeatToast: "Данные заказа заполнены!",
+        msgHeader: "⚡ НОВЫЙ ЗАКАЗ — TezStars",
+        msgOrderId: "Номер заказа",
+        msgProduct: "Товар",
+        msgQty: "Количество",
+        msgRecipient: "Получатель",
+        msgType: "Тип",
+        msgPayment: "Способ оплаты",
+        msgGiftText: "Поздравление",
+        msgAnon: "Анонимно",
+        msgTotal: "Итого",
+        faqs: [
+          {
+            q: "Как быстро доставляются Stars и Подарки?",
+            a: "После подтверждения оплаты у администратора @Admtezstars звёзды и подарки доставляются на указанный Telegram-аккаунт в течение 1–5 минут.",
+          },
+          {
+            q: "Как проходит оплата через @Admtezstars?",
+            a: "Выберите нужный пакет или подарок и нажмите «Оформить заказ». Готовое сообщение откроется в чате с @Admtezstars, где админ отправит реквизиты Click, Payme или Uzum Bank.",
+          },
+          {
+            q: "Нужен ли пароль или код входа от Telegram?",
+            a: "Нет! Мы никогда не запрашиваем пароли или SMS-коды — для безопасной доставки нужен только @username получателя.",
+          },
+          {
+            q: "Можно ли отправить подарок анонимно?",
+            a: "Да! В разделе «Подарки» вы можете добавить текст поздравления и включить переключатель «Отправить анонимно».",
+          },
+        ],
+      },
+    };
+
+    /* =========================================================================
+       3. STORAGE & STATE
+       ========================================================================= */
+    const STORAGE_KEYS = {
+      LANG: 'tezstars_v4_lang',
+      THEME: 'tezstars_v4_theme',
+      HISTORY: 'tezstars_v4_orders',
+    };
+
+    function safeGet(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function safeSet(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch {
+        // Ignore restricted storage
+      }
+    }
+
+    function loadOrders() {
+      try {
+        const parsed = JSON.parse(safeGet(STORAGE_KEYS.HISTORY, '[]'));
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    const state = {
+      lang: safeGet(STORAGE_KEYS.LANG, 'uz') === 'ru' ? 'ru' : 'uz',
+      theme: safeGet(STORAGE_KEYS.THEME, 'dark') === 'light' ? 'light' : 'dark',
+      activeTab: 'stars',        // 'stars' | 'gifts'
+      recipientMode: 'self',     // 'self' | 'gift'
+      username: '',
+      giftMessage: '',
+      anonymous: false,
+
+      starsMode: 'preset',       // 'preset' | 'custom'
+      selectedStars: 250,
+      customStarsRaw: '',
+
+      selectedGiftId: 'heart',
+      giftQty: 1,
+
+      paymentMethod: 'Click',
+      pendingOrderId: '',
+      lastOrderText: '',
+
+      orders: loadOrders(),
+      openFaqIndex: 0,
+      lastStickyPrice: null,
+      splashDismissed: false,
+    };
+
+    /* =========================================================================
+       4. DOM REFERENCES
+       ========================================================================= */
+    const el = {
+      html: document.documentElement,
+      body: document.body,
+      splashScreen: document.getElementById('splashScreen'),
+
+      langPill: document.getElementById('langPill'),
+      langUzBtn: document.getElementById('langUzBtn'),
+      langRuBtn: document.getElementById('langRuBtn'),
+      themeToggleBtn: document.getElementById('themeToggleBtn'),
+      sunIcon: document.getElementById('sunIcon'),
+      moonIcon: document.getElementById('moonIcon'),
+
+      recipientModePill: document.getElementById('recipientModePill'),
+      modeSelfBtn: document.getElementById('modeSelfBtn'),
+      modeGiftBtn: document.getElementById('modeGiftBtn'),
+      usernameInputWrap: document.getElementById('usernameInputWrap'),
+      usernameInput: document.getElementById('usernameInput'),
+      usernameValidIcon: document.getElementById('usernameValidIcon'),
+      clearUsernameBtn: document.getElementById('clearUsernameBtn'),
+      usernameError: document.getElementById('usernameError'),
+      usernameErrorText: document.getElementById('usernameErrorText'),
+      usernamePreview: document.getElementById('usernamePreview'),
+      previewAvatar: document.getElementById('previewAvatar'),
+      previewHandle: document.getElementById('previewHandle'),
+      previewModeNote: document.getElementById('previewModeNote'),
+
+      mainTabPill: document.getElementById('mainTabPill'),
+      tabStarsBtn: document.getElementById('tabStarsBtn'),
+      tabGiftsBtn: document.getElementById('tabGiftsBtn'),
+      starsTabPanel: document.getElementById('starsTabPanel'),
+      giftsTabPanel: document.getElementById('giftsTabPanel'),
+
+      starsList: document.getElementById('starsList'),
+      customStarsBox: document.getElementById('customStarsBox'),
+      customStarsInput: document.getElementById('customStarsInput'),
+      customLivePrice: document.getElementById('customLivePrice'),
+      customError: document.getElementById('customError'),
+      customErrorText: document.getElementById('customErrorText'),
+      quickChips: document.querySelectorAll('.quick-chip'),
+
+      giftsGrid: document.getElementById('giftsGrid'),
+      selectedGiftBadge: document.getElementById('selectedGiftBadge'),
+      selectedGiftName: document.getElementById('selectedGiftName'),
+      selectedGiftUnitPrice: document.getElementById('selectedGiftUnitPrice'),
+      qtyMinusBtn: document.getElementById('qtyMinusBtn'),
+      qtyPlusBtn: document.getElementById('qtyPlusBtn'),
+      giftQtyDisplay: document.getElementById('giftQtyDisplay'),
+      giftMessageInput: document.getElementById('giftMessageInput'),
+      giftCharCount: document.getElementById('giftCharCount'),
+      anonymousToggle: document.getElementById('anonymousToggle'),
+
+      stickyItemSummary: document.getElementById('stickyItemSummary'),
+      stickyTotalPrice: document.getElementById('stickyTotalPrice'),
+      openCheckoutBtn: document.getElementById('openCheckoutBtn'),
+
+      orderHistoryList: document.getElementById('orderHistoryList'),
+      historyCountBadge: document.getElementById('historyCountBadge'),
+      clearHistoryControls: document.getElementById('clearHistoryControls'),
+      clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+      clearHistoryConfirmBox: document.getElementById('clearHistoryConfirmBox'),
+      confirmClearBtn: document.getElementById('confirmClearBtn'),
+      cancelClearBtn: document.getElementById('cancelClearBtn'),
+
+      faqContainer: document.getElementById('faqContainer'),
+
+      checkoutModal: document.getElementById('checkoutModal'),
+      modalDialog: document.getElementById('modalDialog'),
+      modalStepCheckout: document.getElementById('modalStepCheckout'),
+      modalStepSuccess: document.getElementById('modalStepSuccess'),
+      modalOrderIdPreview: document.getElementById('modalOrderIdPreview'),
+      closeModalBtn: document.getElementById('closeModalBtn'),
+      summaryProduct: document.getElementById('summaryProduct'),
+      summaryUsername: document.getElementById('summaryUsername'),
+      summaryMode: document.getElementById('summaryMode'),
+      summaryGiftMsgRow: document.getElementById('summaryGiftMsgRow'),
+      summaryGiftMsg: document.getElementById('summaryGiftMsg'),
+      summaryAnonRow: document.getElementById('summaryAnonRow'),
+      summaryAnonVal: document.getElementById('summaryAnonVal'),
+      summaryPrice: document.getElementById('summaryPrice'),
+      paymentBtns: document.querySelectorAll('.payment-method-btn'),
+      sendToTelegramBtn: document.getElementById('sendToTelegramBtn'),
+
+      checkmarkContainer: document.getElementById('checkmarkContainer'),
+      successOrderPreview: document.getElementById('successOrderPreview'),
+      directTelegramLink: document.getElementById('directTelegramLink'),
+      copyOrderTextBtn: document.getElementById('copyOrderTextBtn'),
+      closeSuccessBtn: document.getElementById('closeSuccessBtn'),
+
+      toast: document.getElementById('toast'),
+      toastText: document.getElementById('toastText'),
+    };
+
+    /* =========================================================================
+       5. SPLASH SCREEN CONTROLLER
+       ========================================================================= */
+    let splashTimer = null;
+
+    function dismissSplash() {
+      if (state.splashDismissed) return;
+      state.splashDismissed = true;
+      clearTimeout(splashTimer);
+
+      el.splashScreen.classList.add('splash-hide');
+      el.body.classList.add('app-ready');
+
+      setTimeout(() => {
+        el.splashScreen.style.display = 'none';
+      }, 460);
+    }
+
+    el.splashScreen.addEventListener('click', dismissSplash);
+
+    /* =========================================================================
+       6. HELPERS & VALIDATION
+       ========================================================================= */
+    function t(key) {
+      return TRANSLATIONS[state.lang][key] || key;
+    }
+
+    function formatNumber(num) {
+      return Number(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    function formatPrice(uzs) {
+      return `${formatNumber(uzs)} ${t('currency')}`;
+    }
+
+    function getGiftById(id) {
+      return GIFTS_CATALOG.find((g) => g.id === id) || GIFTS_CATALOG[0];
+    }
+
+    function getGiftName(gift) {
+      return state.lang === 'ru' ? gift.ru : gift.uz;
+    }
+
+    function normalizeUsername(raw) {
+      return raw.replace(/\s+/g, '').replace(/^@+/, '');
+    }
+
+    function triggerShake(node) {
+      node.classList.remove('animate-shake');
+      void node.offsetWidth;
+      node.classList.add('animate-shake');
+    }
+
+    function triggerPop(node) {
+      node.classList.remove('animate-pop');
+      void node.offsetWidth;
+      node.classList.add('animate-pop');
+    }
+
+    function validateUsername(showErrors = true, shouldShake = false) {
+      const clean = normalizeUsername(state.username);
+      if (!clean) {
+        if (showErrors) {
+          showUsernameError(t('errUsernameEmpty'));
+          if (shouldShake) triggerShake(el.usernameInputWrap);
+        }
+        hideUsernamePreview();
+        return { valid: false, clean };
+      }
+      if (!/^[a-zA-Z0-9_]{5,32}$/.test(clean)) {
+        if (showErrors) {
+          showUsernameError(t('errUsernameInvalid'));
+          if (shouldShake) triggerShake(el.usernameInputWrap);
+        }
+        hideUsernamePreview();
+        return { valid: false, clean };
+      }
+      hideUsernameError();
+      showUsernamePreview(clean);
+      return { valid: true, clean };
+    }
+
+    function showUsernameError(msg) {
+      el.usernameErrorText.textContent = msg;
+      el.usernameError.classList.remove('hidden');
+      el.usernameValidIcon.classList.add('hidden');
+      el.usernameValidIcon.classList.remove('flex');
+      el.usernameInputWrap.classList.add('border-dangerRed');
+      el.usernameInputWrap.classList.remove('border-lightborder', 'dark:border-darkborder');
+    }
+
+    function hideUsernameError() {
+      el.usernameError.classList.add('hidden');
+      el.usernameInputWrap.classList.remove('border-dangerRed');
+      el.usernameInputWrap.classList.add('border-lightborder', 'dark:border-darkborder');
+    }
+
+    function showUsernamePreview(clean) {
+      el.usernameValidIcon.classList.remove('hidden');
+      el.usernameValidIcon.classList.add('flex');
+      el.previewAvatar.textContent = clean.charAt(0).toUpperCase();
+      el.previewHandle.textContent = `@${clean}`;
+      el.previewModeNote.textContent = state.recipientMode === 'self' ? t('previewNoteSelf') : t('previewNoteGift');
+      el.usernamePreview.classList.remove('hidden');
+      el.usernamePreview.classList.add('flex');
+    }
+
+    function hideUsernamePreview() {
+      el.usernameValidIcon.classList.add('hidden');
+      el.usernameValidIcon.classList.remove('flex');
+      el.usernamePreview.classList.add('hidden');
+      el.usernamePreview.classList.remove('flex');
+    }
+
+    function validateCustomStars(showErrors = true, shouldShake = false) {
+      if (state.activeTab !== 'stars' || state.starsMode !== 'custom') {
+        el.customError.classList.add('hidden');
+        return { valid: true, amount: state.selectedStars };
+      }
+      const raw = state.customStarsRaw.trim();
+      const num = Number(raw);
+      if (!raw || !Number.isInteger(num) || isNaN(num)) {
+        if (showErrors) {
+          el.customErrorText.textContent = t('errCustomInvalid');
+          el.customError.classList.remove('hidden');
+          if (shouldShake) triggerShake(el.customStarsBox);
+        }
+        return { valid: false, amount: 0 };
+      }
+      if (num < MIN_STARS) {
+        if (showErrors) {
+          el.customErrorText.textContent = t('errCustomMin');
+          el.customError.classList.remove('hidden');
+          if (shouldShake) triggerShake(el.customStarsBox);
+        }
+        return { valid: false, amount: 0 };
+      }
+      if (num > MAX_STARS) {
+        if (showErrors) {
+          el.customErrorText.textContent = t('errCustomMax');
+          el.customError.classList.remove('hidden');
+          if (shouldShake) triggerShake(el.customStarsBox);
+        }
+        return { valid: false, amount: 0 };
+      }
+      el.customError.classList.add('hidden');
+      return { valid: true, amount: num };
+    }
+
+    function getCurrentSelection() {
+      if (state.activeTab === 'stars') {
+        if (state.starsMode === 'custom') {
+          const check = validateCustomStars(false);
+          if (!check.valid) {
+            return { valid: false, type: 'stars', qty: 0, totalPrice: 0, label: '⭐ Stars' };
+          }
+          return {
+            valid: true,
+            type: 'stars',
+            qty: check.amount,
+            totalPrice: calculateCustomStarsPrice(check.amount),
+            label: `⭐ ${formatNumber(check.amount)} Stars`,
+          };
+        }
+        const pkg = STARS_PACKAGES.find((p) => p.amount === state.selectedStars) || STARS_PACKAGES[5];
+        return {
+          valid: true,
+          type: 'stars',
+          qty: pkg.amount,
+          totalPrice: pkg.price,
+          label: `⭐ ${formatNumber(pkg.amount)} Stars`,
+        };
+      }
+      const gift = getGiftById(state.selectedGiftId);
+      return {
+        valid: true,
+        type: 'gift',
+        giftId: gift.id,
+        giftEmoji: gift.emoji,
+        giftName: getGiftName(gift),
+        qty: state.giftQty,
+        totalPrice: gift.price * state.giftQty,
+        label: `${gift.emoji} ${getGiftName(gift)} × ${state.giftQty}`,
+      };
+    }
+
+    /**
+     * Flat solid-color Star Cluster SVG (Zero Gradients)
+     */
+    function renderStarClusterSvg(count, isSelected) {
+      const starPath = 'M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z';
+      const animClass = isSelected ? 'selected-icon-bounce' : '';
+
+      if (count === 1) {
+        return `
+          <div class="w-10 h-10 rounded-xl bg-stargold/12 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-stargold ${animClass}" viewBox="0 0 24 24" fill="currentColor">
+              <path d="${starPath}" />
+            </svg>
+          </div>`;
+      }
+      if (count === 2) {
+        return `
+          <div class="relative w-10 h-10 rounded-xl bg-stargold/12 flex items-center justify-center shrink-0">
+            <div class="relative w-8 h-8 ${animClass}">
+              <svg class="w-5 h-5 text-stargoldDeep absolute right-0 top-0.5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="${starPath}" />
+              </svg>
+              <svg class="w-6 h-6 text-stargold absolute left-0 bottom-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="${starPath}" />
+              </svg>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="relative w-10 h-10 rounded-xl bg-stargold/12 flex items-center justify-center shrink-0">
+          <div class="relative w-9 h-8 flex items-center justify-center ${animClass}">
+            <svg class="w-4 h-4 text-stargoldDeep absolute left-0 top-2" viewBox="0 0 24 24" fill="currentColor">
+              <path d="${starPath}" />
+            </svg>
+            <svg class="w-4 h-4 text-stargoldDeep absolute right-0 top-2" viewBox="0 0 24 24" fill="currentColor">
+              <path d="${starPath}" />
+            </svg>
+            <svg class="w-6 h-6 text-stargold relative z-10" viewBox="0 0 24 24" fill="currentColor">
+              <path d="${starPath}" />
+            </svg>
+          </div>
+        </div>`;
+    }
+
+    /* Animated Floating Toast */
+    let toastHideTimer = null;
+    let toastCleanupTimer = null;
+    function showToast(msg) {
+      clearTimeout(toastHideTimer);
+      clearTimeout(toastCleanupTimer);
+      el.toastText.textContent = msg;
+      el.toast.classList.remove('hidden', 'toast-exit');
+      el.toast.classList.add('flex', 'toast-enter');
+
+      toastHideTimer = setTimeout(() => {
+        el.toast.classList.remove('toast-enter');
+        el.toast.classList.add('toast-exit');
+        toastCleanupTimer = setTimeout(() => {
+          el.toast.classList.add('hidden');
+          el.toast.classList.remove('flex', 'toast-exit');
+        }, 220);
+      }, 2200);
+    }
+
+    function copyTextSafe(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(t('copiedToast'));
+      } catch {
+        // Ignore
+      }
+    }
+
+    /* =========================================================================
+       7. UI RENDERERS
+       ========================================================================= */
+    function applyTheme(animate = false) {
+      if (state.theme === 'dark') {
+        el.html.classList.add('dark');
+      } else {
+        el.html.classList.remove('dark');
+      }
+      if (animate) {
+        el.sunIcon.style.transform = 'rotate(180deg)';
+        el.moonIcon.style.transform = 'rotate(-180deg)';
+        setTimeout(() => {
+          el.sunIcon.style.transform = '';
+          el.moonIcon.style.transform = '';
+        }, 360);
+      }
+      safeSet(STORAGE_KEYS.THEME, state.theme);
+    }
+
+    function applyLanguage() {
+      el.html.lang = state.lang;
+      safeSet(STORAGE_KEYS.LANG, state.lang);
+
+      if (state.lang === 'uz') {
+        el.langPill.style.transform = 'translateX(0%)';
+        el.langUzBtn.classList.add('text-white');
+        el.langUzBtn.classList.remove('text-lightmuted', 'dark:text-darkmuted');
+        el.langRuBtn.classList.remove('text-white');
+        el.langRuBtn.classList.add('text-lightmuted', 'dark:text-darkmuted');
+      } else {
+        el.langPill.style.transform = 'translateX(100%)';
+        el.langRuBtn.classList.add('text-white');
+        el.langRuBtn.classList.remove('text-lightmuted', 'dark:text-darkmuted');
+        el.langUzBtn.classList.remove('text-white');
+        el.langUzBtn.classList.add('text-lightmuted', 'dark:text-darkmuted');
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach((node) => {
+        const key = node.getAttribute('data-i18n');
+        if (TRANSLATIONS[state.lang][key]) {
+          node.textContent = TRANSLATIONS[state.lang][key];
+        }
+      });
+
+      el.customStarsInput.placeholder = t('customPlaceholder');
+      el.giftMessageInput.placeholder = t('giftMsgPlaceholder');
+
+      updateRecipientModeUI();
+      updateTabsUI(false);
+      renderStarsList();
+      updateCustomStarsBoxUI();
+      renderGiftsGrid();
+      updateGiftStepperUI(false);
+      updateStickyBar(false);
+      renderOrderHistory();
+      renderFaq();
+
+      if (!el.usernameError.classList.contains('hidden')) validateUsername(true);
+      else if (normalizeUsername(state.username)) validateUsername(false);
+      if (!el.customError.classList.contains('hidden')) validateCustomStars(true);
+    }
+
+    function updateRecipientModeUI() {
+      if (state.recipientMode === 'self') {
+        el.recipientModePill.style.transform = 'translateX(0%)';
+        el.modeSelfBtn.classList.add('text-lighttext', 'dark:text-darktext');
+        el.modeSelfBtn.classList.remove('text-lightmuted', 'dark:text-darkmuted');
+        el.modeGiftBtn.classList.remove('text-lighttext', 'dark:text-darktext');
+        el.modeGiftBtn.classList.add('text-lightmuted', 'dark:text-darkmuted');
+        el.usernameInput.placeholder = t('usernamePlaceholderSelf');
+      } else {
+        el.recipientModePill.style.transform = 'translateX(100%)';
+        el.modeGiftBtn.classList.add('text-lighttext', 'dark:text-darktext');
+        el.modeGiftBtn.classList.remove('text-lightmuted', 'dark:text-darkmuted');
+        el.modeSelfBtn.classList.remove('text-lighttext', 'dark:text-darktext');
+        el.modeSelfBtn.classList.add('text-lightmuted', 'dark:text-darkmuted');
+        el.usernameInput.placeholder = t('usernamePlaceholderGift');
+      }
+
+      if (!el.usernamePreview.classList.contains('hidden')) {
+        el.previewModeNote.textContent = state.recipientMode === 'self' ? t('previewNoteSelf') : t('previewNoteGift');
+      }
+    }
+
+    function updateTabsUI(animate = true) {
+      if (state.activeTab === 'stars') {
+        el.mainTabPill.style.transform = 'translateX(0%)';
+        el.tabStarsBtn.classList.add('text-lighttext', 'dark:text-darktext');
+        el.tabStarsBtn.classList.remove('text-lightmuted', 'dark:text-darkmuted');
+        el.tabStarsBtn.setAttribute('aria-selected', 'true');
+
+        el.tabGiftsBtn.classList.remove('text-lighttext', 'dark:text-darktext');
+        el.tabGiftsBtn.classList.add('text-lightmuted', 'dark:text-darkmuted');
+        el.tabGiftsBtn.setAttribute('aria-selected', 'false');
+
+        el.starsTabPanel.classList.remove('hidden');
+        el.starsTabPanel.classList.add('flex');
+        el.giftsTabPanel.classList.add('hidden');
+        el.giftsTabPanel.classList.remove('flex');
+        if (animate) {
+          el.starsTabPanel.classList.remove('tab-enter');
+          void el.starsTabPanel.offsetWidth;
+          el.starsTabPanel.classList.add('tab-enter');
+        }
+      } else {
+        el.mainTabPill.style.transform = 'translateX(100%)';
+        el.tabGiftsBtn.classList.add('text-lighttext', 'dark:text-darktext');
+        el.tabGiftsBtn.classList.remove('text-lightmuted', 'dark:text-darkmuted');
+        el.tabGiftsBtn.setAttribute('aria-selected', 'true');
+
+        el.tabStarsBtn.classList.remove('text-lighttext', 'dark:text-darktext');
+        el.tabStarsBtn.classList.add('text-lightmuted', 'dark:text-darkmuted');
+        el.tabStarsBtn.setAttribute('aria-selected', 'false');
+
+        el.giftsTabPanel.classList.remove('hidden');
+        el.giftsTabPanel.classList.add('flex');
+        el.starsTabPanel.classList.add('hidden');
+        el.starsTabPanel.classList.remove('flex');
+        if (animate) {
+          el.giftsTabPanel.classList.remove('tab-enter');
+          void el.giftsTabPanel.offsetWidth;
+          el.giftsTabPanel.classList.add('tab-enter');
+        }
+      }
+
+      updateStickyBar(true);
+    }
+
+    function renderStarsList() {
+      el.starsList.innerHTML = '';
+      STARS_PACKAGES.forEach((pkg) => {
+        const isSelected = state.starsMode === 'preset' && state.selectedStars === pkg.amount;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        btn.className = [
+          'interactive-card w-full rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3 border cursor-pointer text-left',
+          isSelected
+            ? 'bg-stargold/10 border-[1.5px] border-stargold card-selected-ring'
+            : 'bg-lights2 dark:bg-darks2 border-lightborder dark:border-darkborder hover:border-stargold/60 dark:hover:bg-darks3',
+        ].join(' ');
+
+        const popularBadge = pkg.popular
+          ? `<span class="px-2 py-0.5 rounded-full bg-stargold text-darkbg text-[10px] font-black tracking-wide">${t('popularBadge')}</span>`
+          : '';
+
+        btn.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            ${renderStarClusterSvg(pkg.starsIcon, isSelected)}
+            <div class="flex flex-col">
+              <div class="flex items-center gap-2">
+                <span class="text-base sm:text-[17px] font-black text-lighttext dark:text-darktext leading-tight tabular-nums">${formatNumber(pkg.amount)}</span>
+                ${popularBadge}
+              </div>
+              <span class="text-xs font-semibold text-lightmuted dark:text-darkmuted">Stars</span>
+            </div>
+          </div>
+
+          <div class="px-3 py-1.5 rounded-xl bg-lights1 dark:bg-darks1 border border-lightborder dark:border-darkborder text-right shrink-0">
+            <div class="text-[11px] font-semibold text-lightmuted dark:text-darkmuted line-through leading-tight tabular-nums">
+              ${formatPrice(pkg.oldPrice)}
+            </div>
+            <div class="text-xs sm:text-sm font-black text-emeraldOk leading-tight mt-0.5 tabular-nums">
+              ${formatPrice(pkg.price)}
+            </div>
+          </div>
+        `;
+
+        btn.addEventListener('click', () => {
+          state.starsMode = 'preset';
+          state.selectedStars = pkg.amount;
+          state.customStarsRaw = '';
+          el.customStarsInput.value = '';
+          el.customError.classList.add('hidden');
+          renderStarsList();
+          updateCustomStarsBoxUI();
+          updateStickyBar(true);
+        });
+
+        el.starsList.appendChild(btn);
+      });
+    }
+
+    function updateCustomStarsBoxUI() {
+      const isCustom = state.starsMode === 'custom';
+      if (isCustom) {
+        el.customStarsBox.classList.add('border-stargold', 'border-[1.5px]', 'bg-stargold/10', 'card-selected-ring');
+        el.customStarsBox.classList.remove('border-lightborder', 'dark:border-darkborder', 'bg-lights2', 'dark:bg-darks2');
+        const check = validateCustomStars(false);
+        el.customLivePrice.textContent = check.valid ? formatPrice(calculateCustomStarsPrice(check.amount)) : '';
+      } else {
+        el.customStarsBox.classList.remove('border-stargold', 'border-[1.5px]', 'bg-stargold/10', 'card-selected-ring');
+        el.customStarsBox.classList.add('border-lightborder', 'dark:border-darkborder', 'bg-lights2', 'dark:bg-darks2');
+        el.customLivePrice.textContent = '';
+      }
+    }
+
+    function renderGiftsGrid() {
+      el.giftsGrid.innerHTML = '';
+      GIFTS_CATALOG.forEach((gift) => {
+        const isSelected = state.selectedGiftId === gift.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        btn.className = [
+          'interactive-card relative rounded-2xl p-2.5 sm:p-3 flex flex-col items-center text-center gap-1.5 border cursor-pointer',
+          isSelected
+            ? 'bg-stargold/10 border-[1.5px] border-stargold card-selected-ring'
+            : 'bg-lights2 dark:bg-darks2 border-lightborder dark:border-darkborder hover:border-stargold/60 dark:hover:bg-darks3',
+        ].join(' ');
+
+        btn.innerHTML = `
+          ${
+            isSelected
+              ? `<span class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-stargold text-darkbg flex items-center justify-center">
+                   <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5">
+                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                   </svg>
+                 </span>`
+              : ''
+          }
+          <div class="w-12 h-12 rounded-2xl ${gift.tint} flex items-center justify-center shrink-0">
+            <div class="${isSelected ? 'selected-icon-bounce' : ''}">
+              ${getGiftSvg(gift.id, 'w-9 h-9')}
+            </div>
+          </div>
+          <span class="text-[11px] sm:text-xs font-extrabold text-lighttext dark:text-darktext leading-tight line-clamp-1 w-full">
+            ${getGiftName(gift)}
+          </span>
+          <div class="flex flex-col items-center leading-tight tabular-nums">
+            <span class="text-[10px] font-semibold text-lightmuted dark:text-darkmuted line-through">
+              ${formatPrice(gift.oldPrice)}
+            </span>
+            <span class="text-[11px] sm:text-xs font-black text-emeraldOk mt-0.5">
+              ${formatPrice(gift.price)}
+            </span>
+          </div>
+        `;
+
+        btn.addEventListener('click', () => {
+          state.selectedGiftId = gift.id;
+          renderGiftsGrid();
+          updateGiftStepperUI(false);
+          updateStickyBar(true);
+        });
+
+        el.giftsGrid.appendChild(btn);
+      });
+    }
+
+    function updateGiftStepperUI(popQty = false) {
+      const gift = getGiftById(state.selectedGiftId);
+      el.selectedGiftBadge.innerHTML = getGiftSvg(gift.id, 'w-8 h-8');
+      el.selectedGiftName.textContent = getGiftName(gift);
+      el.selectedGiftUnitPrice.textContent = `${formatPrice(gift.price)} / ${t('perUnit')}`;
+      el.giftQtyDisplay.textContent = state.giftQty;
+      if (popQty) triggerPop(el.giftQtyDisplay);
+    }
+
+    function updateStickyBar(animatePop = false) {
+      const sel = getCurrentSelection();
+      if (sel.valid) {
+        el.stickyItemSummary.textContent = sel.label;
+        el.stickyTotalPrice.textContent = formatPrice(sel.totalPrice);
+        if (animatePop && state.lastStickyPrice !== sel.totalPrice) {
+          triggerPop(el.stickyTotalPrice);
+        }
+        state.lastStickyPrice = sel.totalPrice;
+      } else {
+        el.stickyItemSummary.textContent = '⭐ Stars';
+        el.stickyTotalPrice.textContent = '—';
+        state.lastStickyPrice = null;
+      }
+    }
+
+    function updatePaymentButtonsUI() {
+      el.paymentBtns.forEach((btn) => {
+        const active = btn.getAttribute('data-payment') === state.paymentMethod;
+        if (active) {
+          btn.classList.add('border-tgblue', 'border-[1.5px]', 'bg-tgblue/10', 'shadow-[0_0_0_3px_rgba(42,171,238,0.18)]');
+          btn.classList.remove('border-lightborder', 'dark:border-darkborder', 'bg-lights2', 'dark:bg-darks2');
+        } else {
+          btn.classList.remove('border-tgblue', 'border-[1.5px]', 'bg-tgblue/10', 'shadow-[0_0_0_3px_rgba(42,171,238,0.18)]');
+          btn.classList.add('border-lightborder', 'dark:border-darkborder', 'bg-lights2', 'dark:bg-darks2');
+        }
+      });
+    }
+
+    function renderOrderHistory() {
+      el.historyCountBadge.textContent = state.orders.length;
+
+      if (state.orders.length === 0) {
+        el.clearHistoryControls.classList.add('hidden');
+        el.clearHistoryControls.classList.remove('flex');
+        el.orderHistoryList.innerHTML = `
+          <div class="rounded-2xl bg-lights2 dark:bg-darks2 border border-dashed border-lightborder dark:border-darkborder p-6 text-center flex flex-col items-center gap-1.5">
+            <div class="w-10 h-10 rounded-xl bg-lights1 dark:bg-darks1 border border-lightborder dark:border-darkborder flex items-center justify-center text-lightmuted dark:text-darkmuted">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+            </div>
+            <p class="text-xs font-extrabold text-lighttext dark:text-darktext">${t('historyEmptyTitle')}</p>
+            <p class="text-[11px] text-lightmuted dark:text-darkmuted max-w-[270px]">${t('historyEmptySub')}</p>
+          </div>
+        `;
+        return;
+      }
+
+      el.clearHistoryControls.classList.remove('hidden');
+      el.clearHistoryControls.classList.add('flex');
+      el.clearHistoryBtn.classList.remove('hidden');
+      el.clearHistoryConfirmBox.classList.add('hidden');
+      el.clearHistoryConfirmBox.classList.remove('flex');
+
+      el.orderHistoryList.innerHTML = '';
+      state.orders.forEach((order) => {
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl bg-lights2 dark:bg-darks2 border border-lightborder dark:border-darkborder p-3.5 flex flex-col gap-2.5';
+
+        const productLabel =
+          order.type === 'gift'
+            ? `${getGiftById(order.giftId).emoji} ${getGiftName(getGiftById(order.giftId))} × ${order.qty}`
+            : `⭐ ${formatNumber(order.qty)} Stars`;
+
+        const modeLabel = order.mode === 'gift' ? `🎁 ${t('modeGift')}` : t('modeSelf');
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-mono font-extrabold text-lightmuted dark:text-darkmuted">${order.id}</span>
+                <span class="px-2 py-0.5 rounded-full bg-emeraldOk/15 text-emerald-700 dark:text-emeraldOk text-[10px] font-extrabold">
+                  ✓ ${t('statusSent')}
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-sm font-extrabold text-tgblue truncate">@${order.username}</span>
+                <span class="text-[11px] font-semibold text-lightmuted dark:text-darkmuted">• ${modeLabel}</span>
+              </div>
+            </div>
+
+            <div class="text-right shrink-0 tabular-nums">
+              <div class="text-xs sm:text-sm font-extrabold text-stargold">${productLabel}</div>
+              <div class="text-xs font-black text-emeraldOk">${formatPrice(order.price)}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-lightborder dark:border-darkborder">
+            <span class="text-[11px] font-medium text-lightmuted dark:text-darkmuted truncate">
+              ${order.paymentMethod} • ${order.dateFormatted}
+            </span>
+            <button
+              type="button"
+              class="repeat-order-btn shrink-0 px-3 py-1.5 rounded-lg bg-tgblue/15 hover:bg-tgblue/25 active:scale-95 text-tgblue text-[11px] font-extrabold transition-all cursor-pointer"
+            >
+              ↻ ${t('repeatOrderBtn')}
+            </button>
+          </div>
+        `;
+
+        card.querySelector('.repeat-order-btn').addEventListener('click', () => repeatOrder(order));
+        el.orderHistoryList.appendChild(card);
+      });
+    }
+
+    function repeatOrder(order) {
+      state.username = order.username;
+      el.usernameInput.value = order.username;
+      el.clearUsernameBtn.classList.remove('hidden');
+      state.recipientMode = order.mode === 'gift' ? 'gift' : 'self';
+      state.giftMessage = order.giftMessage || '';
+      state.anonymous = Boolean(order.anonymous);
+      el.giftMessageInput.value = state.giftMessage;
+      el.giftCharCount.textContent = `${state.giftMessage.length}/150`;
+      el.anonymousToggle.checked = state.anonymous;
+
+      if (order.type === 'gift') {
+        state.activeTab = 'gifts';
+        state.selectedGiftId = order.giftId || 'heart';
+        state.giftQty = Math.min(MAX_GIFT_QTY, Math.max(MIN_GIFT_QTY, Number(order.qty) || 1));
+      } else {
+        state.activeTab = 'stars';
+        const isPreset = STARS_PACKAGES.some((p) => p.amount === order.qty);
+        if (isPreset) {
+          state.starsMode = 'preset';
+          state.selectedStars = order.qty;
+          state.customStarsRaw = '';
+          el.customStarsInput.value = '';
+        } else {
+          state.starsMode = 'custom';
+          state.customStarsRaw = String(order.qty);
+          state.selectedStars = order.qty;
+          el.customStarsInput.value = String(order.qty);
+        }
+      }
+
+      validateUsername(false);
+      updateRecipientModeUI();
+      updateTabsUI(false);
+      renderStarsList();
+      updateCustomStarsBoxUI();
+      renderGiftsGrid();
+      updateGiftStepperUI(false);
+      updateStickyBar(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(t('repeatToast'));
+    }
+
+    function renderFaq() {
+      const items = TRANSLATIONS[state.lang].faqs;
+      el.faqContainer.innerHTML = '';
+      items.forEach((item, idx) => {
+        const isOpen = state.openFaqIndex === idx;
+        const wrap = document.createElement('div');
+        wrap.className = 'faq-item rounded-xl bg-lights2 dark:bg-darks2 border border-lightborder dark:border-darkborder overflow-hidden transition-colors';
+        wrap.setAttribute('data-open', String(isOpen));
+
+        wrap.innerHTML = `
+          <button
+            type="button"
+            class="w-full px-3.5 py-3 text-left flex items-center justify-between gap-3 text-xs sm:text-[13px] font-extrabold text-lighttext dark:text-darktext cursor-pointer hover:bg-lights3/60 dark:hover:bg-darks3 transition-colors"
+            aria-expanded="${isOpen}"
+          >
+            <span>${item.q}</span>
+            <svg class="w-4 h-4 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-45 text-tgblue' : 'text-lightmuted dark:text-darkmuted'}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </button>
+          <div class="faq-body">
+            <div class="faq-inner">
+              <div class="px-3.5 pb-3.5 pt-0.5 text-xs leading-relaxed text-lightmuted dark:text-darkmuted">
+                ${item.a}
+              </div>
+            </div>
+          </div>
+        `;
+
+        wrap.querySelector('button').addEventListener('click', () => {
+          state.openFaqIndex = state.openFaqIndex === idx ? -1 : idx;
+          renderFaq();
+        });
+
+        el.faqContainer.appendChild(wrap);
+      });
+    }
+
+    /* =========================================================================
+       8. CHECKOUT & DIRECT @Admtezstars TELEGRAM FLOW
+       ========================================================================= */
+    function formatOrderDate(d) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function openCheckoutModal() {
+      const userCheck = validateUsername(true, true);
+      if (!userCheck.valid) {
+        document.getElementById('recipientSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.usernameInput.focus();
+        return;
+      }
+
+      if (state.activeTab === 'stars' && state.starsMode === 'custom') {
+        const starsCheck = validateCustomStars(true, true);
+        if (!starsCheck.valid) {
+          el.customStarsBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.customStarsInput.focus();
+          return;
+        }
+      }
+
+      const sel = getCurrentSelection();
+      if (!sel.valid) return;
+
+      state.pendingOrderId = `#TZ-${Math.floor(1000 + Math.random() * 9000)}`;
+      el.modalOrderIdPreview.textContent = state.pendingOrderId;
+      el.summaryProduct.textContent = sel.label;
+      el.summaryUsername.textContent = `@${userCheck.clean}`;
+      el.summaryMode.textContent = state.recipientMode === 'gift' ? `🎁 ${t('modeGift')}` : t('modeSelf');
+      el.summaryPrice.textContent = formatPrice(sel.totalPrice);
+
+      const isGiftTab = state.activeTab === 'gifts';
+      const trimmedMsg = state.giftMessage.trim();
+
+      if (isGiftTab && trimmedMsg) {
+        el.summaryGiftMsg.textContent = trimmedMsg;
+        el.summaryGiftMsgRow.classList.remove('hidden');
+        el.summaryGiftMsgRow.classList.add('flex');
+      } else {
+        el.summaryGiftMsgRow.classList.add('hidden');
+        el.summaryGiftMsgRow.classList.remove('flex');
+      }
+
+      if (isGiftTab && state.anonymous) {
+        el.summaryAnonVal.textContent = t('yesWord');
+        el.summaryAnonRow.classList.remove('hidden');
+        el.summaryAnonRow.classList.add('flex');
+      } else {
+        el.summaryAnonRow.classList.add('hidden');
+        el.summaryAnonRow.classList.remove('flex');
+      }
+
+      el.modalStepCheckout.classList.remove('hidden');
+      el.modalStepSuccess.classList.add('hidden');
+      el.modalStepSuccess.classList.remove('flex');
+      updatePaymentButtonsUI();
+
+      el.checkoutModal.classList.remove('hidden');
+      el.checkoutModal.classList.add('flex', 'modal-backdrop-open');
+      el.modalDialog.classList.remove('modal-dialog-open');
+      void el.modalDialog.offsetWidth;
+      el.modalDialog.classList.add('modal-dialog-open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCheckoutModal() {
+      el.checkoutModal.classList.add('hidden');
+      el.checkoutModal.classList.remove('flex', 'modal-backdrop-open');
+      el.modalDialog.classList.remove('modal-dialog-open');
+      document.body.style.overflow = '';
+    }
+
+    function buildTelegramOrderText(order) {
+      const productText =
+        order.type === 'gift'
+          ? `${getGiftById(order.giftId).emoji} ${getGiftName(getGiftById(order.giftId))}`
+          : `⭐ ${formatNumber(order.qty)} Telegram Stars`;
+
+      const lines = [
+        t('msgHeader'),
+        '━━━━━━━━━━━━━━━━━━',
+        `🆔 ${t('msgOrderId')}: ${order.id}`,
+        `📦 ${t('msgProduct')}: ${productText}`,
+      ];
+
+      if (order.type === 'gift') {
+        lines.push(`🔢 ${t('msgQty')}: ${order.qty} ${t('perUnit')}`);
+      }
+
+      lines.push(
+        `👤 ${t('msgRecipient')}: @${order.username}`,
+        `🎯 ${t('msgType')}: ${order.mode === 'gift' ? t('modeGift') : t('modeSelf')}`,
+        `💳 ${t('msgPayment')}: ${order.paymentMethod}`
+      );
+
+      if (order.giftMessage) {
+        lines.push(`💌 ${t('msgGiftText')}: ${order.giftMessage}`);
+      }
+      if (order.anonymous) {
+        lines.push(`🕶 ${t('msgAnon')}: ${t('yesWord')}`);
+      }
+
+      lines.push(
+        '━━━━━━━━━━━━━━━━━━',
+        `💰 ${t('msgTotal')}: ${formatPrice(order.price)}`
+      );
+
+      return lines.join('\n');
+    }
+
+    function submitOrderToAdmin() {
+      const cleanUser = normalizeUsername(state.username);
+      const sel = getCurrentSelection();
+      if (!cleanUser || !sel.valid) return;
+
+      const isGiftTab = state.activeTab === 'gifts';
+      const newOrder = {
+        id: state.pendingOrderId || `#TZ-${Math.floor(1000 + Math.random() * 9000)}`,
+        type: sel.type,
+        giftId: sel.giftId || null,
+        qty: sel.qty,
+        price: sel.totalPrice,
+        username: cleanUser,
+        mode: state.recipientMode,
+        giftMessage: isGiftTab ? state.giftMessage.trim() : '',
+        anonymous: isGiftTab ? state.anonymous : false,
+        paymentMethod: state.paymentMethod,
+        dateFormatted: formatOrderDate(new Date()),
+      };
+
+      state.orders.unshift(newOrder);
+      if (state.orders.length > 30) state.orders.pop();
+      safeSet(STORAGE_KEYS.HISTORY, JSON.stringify(state.orders));
+      renderOrderHistory();
+
+      const orderText = buildTelegramOrderText(newOrder);
+      const tgUrl = `https://t.me/${ADMIN_USERNAME}?text=${encodeURIComponent(orderText)}`;
+      state.lastOrderText = orderText;
+
+      try {
+        window.open(tgUrl, '_blank', 'noopener,noreferrer');
+      } catch {
+        // Fallback button displayed below
+      }
+
+      el.successOrderPreview.textContent = orderText;
+      el.directTelegramLink.href = tgUrl;
+      el.modalStepCheckout.classList.add('hidden');
+      el.modalStepSuccess.classList.remove('hidden');
+      el.modalStepSuccess.classList.add('flex');
+
+      // Trigger Checkmark Draw + Flat Confetti Spark Burst
+      el.checkmarkContainer.classList.remove('animate-checkmark');
+      void el.checkmarkContainer.offsetWidth;
+      el.checkmarkContainer.classList.add('animate-checkmark');
+    }
+
+    /* =========================================================================
+       9. EVENT LISTENERS
+       ========================================================================= */
+    el.langUzBtn.addEventListener('click', () => {
+      if (state.lang !== 'uz') {
+        state.lang = 'uz';
+        applyLanguage();
+      }
+    });
+
+    el.langRuBtn.addEventListener('click', () => {
+      if (state.lang !== 'ru') {
+        state.lang = 'ru';
+        applyLanguage();
+      }
+    });
+
+    el.themeToggleBtn.addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(true);
+    });
+
+    el.modeSelfBtn.addEventListener('click', () => {
+      state.recipientMode = 'self';
+      updateRecipientModeUI();
+    });
+
+    el.modeGiftBtn.addEventListener('click', () => {
+      state.recipientMode = 'gift';
+      updateRecipientModeUI();
+    });
+
+    el.usernameInput.addEventListener('input', (e) => {
+      const cleaned = normalizeUsername(e.target.value);
+      if (e.target.value !== cleaned) {
+        e.target.value = cleaned;
+      }
+      state.username = cleaned;
+      el.clearUsernameBtn.classList.toggle('hidden', cleaned.length === 0);
+
+      if (cleaned.length > 0) {
+        validateUsername(true, false);
+      } else {
+        hideUsernameError();
+        hideUsernamePreview();
+      }
+    });
+
+    el.clearUsernameBtn.addEventListener('click', () => {
+      state.username = '';
+      el.usernameInput.value = '';
+      el.clearUsernameBtn.classList.add('hidden');
+      hideUsernameError();
+      hideUsernamePreview();
+      el.usernameInput.focus();
+    });
+
+    el.tabStarsBtn.addEventListener('click', () => {
+      if (state.activeTab !== 'stars') {
+        state.activeTab = 'stars';
+        updateTabsUI(true);
+      }
+    });
+
+    el.tabGiftsBtn.addEventListener('click', () => {
+      if (state.activeTab !== 'gifts') {
+        state.activeTab = 'gifts';
+        updateTabsUI(true);
+      }
+    });
+
+    el.customStarsInput.addEventListener('input', (e) => {
+      const val = e.target.value;
+      state.customStarsRaw = val;
+
+      if (val.trim() === '') {
+        state.starsMode = 'preset';
+        if (!STARS_PACKAGES.some((p) => p.amount === state.selectedStars)) {
+          state.selectedStars = 250;
+        }
+        el.customError.classList.add('hidden');
+      } else {
+        state.starsMode = 'custom';
+        const res = validateCustomStars(true, false);
+        if (res.valid) state.selectedStars = res.amount;
+      }
+
+      renderStarsList();
+      updateCustomStarsBoxUI();
+      updateStickyBar(true);
+    });
+
+    el.quickChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const delta = Number(chip.getAttribute('data-add-stars')) || 0;
+        const currentVal = state.starsMode === 'custom' ? Number(state.customStarsRaw) || 0 : 0;
+        const nextVal = Math.min(MAX_STARS, Math.max(MIN_STARS, currentVal + delta));
+        state.starsMode = 'custom';
+        state.customStarsRaw = String(nextVal);
+        state.selectedStars = nextVal;
+        el.customStarsInput.value = String(nextVal);
+        validateCustomStars(true, false);
+        renderStarsList();
+        updateCustomStarsBoxUI();
+        updateStickyBar(true);
+      });
+    });
+
+    el.qtyMinusBtn.addEventListener('click', () => {
+      if (state.giftQty > MIN_GIFT_QTY) {
+        state.giftQty -= 1;
+        updateGiftStepperUI(true);
+        updateStickyBar(true);
+      }
+    });
+
+    el.qtyPlusBtn.addEventListener('click', () => {
+      if (state.giftQty < MAX_GIFT_QTY) {
+        state.giftQty += 1;
+        updateGiftStepperUI(true);
+        updateStickyBar(true);
+      }
+    });
+
+    el.giftMessageInput.addEventListener('input', (e) => {
+      state.giftMessage = e.target.value;
+      el.giftCharCount.textContent = `${state.giftMessage.length}/150`;
+    });
+
+    el.anonymousToggle.addEventListener('change', (e) => {
+      state.anonymous = e.target.checked;
+    });
+
+    el.openCheckoutBtn.addEventListener('click', openCheckoutModal);
+    el.closeModalBtn.addEventListener('click', closeCheckoutModal);
+    el.closeSuccessBtn.addEventListener('click', closeCheckoutModal);
+
+    el.checkoutModal.addEventListener('click', (e) => {
+      if (e.target === el.checkoutModal) closeCheckoutModal();
+    });
+
+    el.paymentBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.paymentMethod = btn.getAttribute('data-payment');
+        updatePaymentButtonsUI();
+      });
+    });
+
+    el.sendToTelegramBtn.addEventListener('click', submitOrderToAdmin);
+
+    el.copyOrderTextBtn.addEventListener('click', () => {
+      if (state.lastOrderText) copyTextSafe(state.lastOrderText);
+    });
+
+    el.clearHistoryBtn.addEventListener('click', () => {
+      el.clearHistoryBtn.classList.add('hidden');
+      el.clearHistoryConfirmBox.classList.remove('hidden');
+      el.clearHistoryConfirmBox.classList.add('flex');
+    });
+
+    el.cancelClearBtn.addEventListener('click', () => {
+      el.clearHistoryConfirmBox.classList.add('hidden');
+      el.clearHistoryConfirmBox.classList.remove('flex');
+      el.clearHistoryBtn.classList.remove('hidden');
+    });
+
+    el.confirmClearBtn.addEventListener('click', () => {
+      state.orders = [];
+      safeSet(STORAGE_KEYS.HISTORY, '[]');
+      renderOrderHistory();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !el.checkoutModal.classList.contains('hidden')) {
+        closeCheckoutModal();
+      }
+    });
+
+    /* =========================================================================
+       10. INITIALIZATION
+       ========================================================================= */
+    applyTheme(false);
+    applyLanguage();
+
+    // Auto-dismiss splash screen after 2.05 seconds
+    splashTimer = setTimeout(dismissSplash, 2050);
+  </script>
+</body>
+</html>
